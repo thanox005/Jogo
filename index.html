@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jogo da Memória</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Memória">
+<meta name="theme-color" content="#1b2a5e">
 <meta name="claude:search" content="Jogo da memória para crianças pequenas com mapa de fases. Um caminho em zigue-zague sobe por quatro mundos coloridos (fazenda, pomar, arco-íris e céu dos números), com 20 fases, estrelas e figurinhas de prêmio. Em cada fase a criança vira cartas para achar pares, ouve o nome das cartas e aprende uma curiosidade. Tem também um modo de jogo livre.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +49,12 @@ button{font-family:inherit}
 @keyframes pulsa{50%{transform:scale(1.1)}}
 @keyframes pula{50%{transform:translate(-50%,-6px)}}
 @keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ===== TELA CHEIA ===== */
+.fechar,.barra .fechar{flex:none;width:48px;height:48px;border:0;border-radius:14px;background:#e5484d;color:#fff;font-size:22px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation}
+.topo>div:first-child{flex:1}
+.aviso{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:12;background:#2b1d0e;color:#fff;border-radius:18px;padding:12px 18px;font-size:17px;text-align:center;width:max-content;max-width:90vw}
+@media(max-width:380px){.topo h1{font-size:20px}.topo{gap:8px;padding:10px}.tot{font-size:17px}}
 
 /* ===== JOGO ===== */
 #vJogo{padding:16px}
@@ -108,6 +121,7 @@ button{font-family:inherit}
 <div class="topo">
 <div><h1>🧠 Jogo da Memória</h1><small>Escolha uma fase no caminho</small></div>
 <button class="tot" id="tot" aria-label="Total de estrelas. Segure para zerar o progresso">⭐ 0/60</button>
+<button class="fechar" hidden aria-label="Fechar a tela cheia">✕</button>
 </div>
 <div id="mapa" aria-label="Mapa de fases"></div>
 <button class="livre" id="btnLivre">🎲 Jogo livre</button>
@@ -119,6 +133,7 @@ button{font-family:inherit}
 <button id="voltar" aria-label="Voltar ao mapa">🗺️</button>
 <h2 id="tituloJogo">Fase 1</h2>
 <button id="som" aria-label="Ligar ou desligar a voz">🔊</button>
+<button class="fechar" hidden aria-label="Fechar a tela cheia">✕</button>
 </div>
 <div id="opcoesLivre" hidden>
 <div class="row" id="temas">
@@ -146,6 +161,8 @@ button{font-family:inherit}
 </section>
 <p class="dica">Dica para os pais: toque em 🔊 para ligar ou desligar a voz. No mapa, segure as estrelas para zerar o progresso.</p>
 </section>
+
+<div class="aviso" id="aviso" role="status" hidden></div>
 
 <div class="modal" id="fim" role="dialog" aria-modal="true">
 <div class="box">
@@ -417,6 +434,26 @@ if('speechSynthesis' in window)speechSynthesis.getVoices();
 document.querySelectorAll('[data-im]').forEach(e=>{const h=im(e.dataset.im,'x');if(h)e.innerHTML=h});
 document.getElementById('aIco').innerHTML=im('coruja','x')||'🦉';
 mostraView('mapa');
+
+/* ---------- tela cheia ----------
+   Instalado: o manifest já abre em tela cheia.
+   No navegador: entra no primeiro toque (o navegador não deixa entrar sozinho). */
+const raiz=document.documentElement;
+const instalado=()=>['fullscreen','standalone'].some(m=>matchMedia(`(display-mode:${m})`).matches)||navigator.standalone===true;
+const abriuInstalado=instalado();
+const cheia=()=>!!document.fullscreenElement;
+function atualizaFechar(){document.querySelectorAll('.fechar').forEach(b=>b.hidden=!(cheia()||abriuInstalado))}
+document.addEventListener('fullscreenchange',atualizaFechar);
+if(!abriuInstalado&&raiz.requestFullscreen)document.addEventListener('click',()=>{
+ if(!cheia())raiz.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+},{once:true,capture:true});
+function avisa(t){const a=$('#aviso');a.textContent=t;a.hidden=false;clearTimeout(avisa.t);avisa.t=setTimeout(()=>a.hidden=true,3500)}
+document.querySelectorAll('.fechar').forEach(b=>b.onclick=()=>{
+ window.speechSynthesis?.cancel?.();
+ if(abriuInstalado){window.close();setTimeout(()=>avisa('Para sair, use o botão Início do aparelho.'),400)}
+ else if(cheia())document.exitFullscreen().catch(()=>{});
+});
+atualizaFechar();
 }
 </script>
 </body>
