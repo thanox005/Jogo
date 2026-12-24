@@ -1,0 +1,23 @@
+# Frases fixas do jogo (uma por linha). Frase nova no jogo: escreva aqui e gere os áudios de novo.
+Termine a fase 20 para abrir o modo secreto.
+Essa fase ainda está fechada.
+Fase com tempo! Preste atenção.
+Fase das vidas! Cuidado para não errar muito.
+Quase! Vamos tentar de novo?
+O tempo acabou, mas continue jogando!
+Tudo bem errar! Vamos respirar com a coruja?
+Puxe o ar. Cheire a flor.
+Solte o ar. Assopre a velinha.
+Muito bem! Quer uma dica da coruja?
+Olhe bem onde está o par:
+Parabéns! Você liberou o modo secreto!
+Parabéns! Você terminou todas as fases!
+Parabéns!
+Parabéns! Você conseguiu!
+Você ganhou uma figurinha:
+Voz ligada.
+Vença uma fase para ganhar a primeira figurinha!
+Hora de descansar! Você brincou muito bem hoje. A coruja volta amanhã.
+Falta 1 minuto para a coruja descansar.
+Oi! Eu sou a coruja. Vamos brincar?
+Siga a coruja! Escolha um nível.
