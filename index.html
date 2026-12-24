@@ -1472,7 +1472,7 @@ function corAcaba(){
   c.style.cssText=`left:${Math.random()*100}vw;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.8}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),4900)}
 }
 /* saiu do jogo no meio (ligação, tela apagada): volta para as fases, sem contar como derrota */
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&corR&&corTela==='jogo'&&vista()==='coruja'&&!document.querySelector('.modal.aberto')){window.speechSynthesis?.cancel?.();corFases(corM)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&corR&&corTela==='jogo'&&vista()==='coruja'&&!document.querySelector('.modal.aberto')){calaVoz();corFases(corM)}});
 $('#btnCoruja').onclick=()=>{corAbre();corFalar(['Siga a coruja!','Escolha um modo.'])};
 $('#corProx').onclick=()=>{if(corF===corM.fases.length-1)corAbre();else corComeca(corF+1,true)};
 $('#corDenovo').onclick=()=>corComeca(corF,true);$('#corPDenovo').onclick=()=>corComeca(corF,true);
