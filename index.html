@@ -151,7 +151,7 @@ button{font-family:inherit}
 
 .frente .pal{font-size:min(4.2vw,17px);font-weight:700;line-height:1;margin-top:-2px;white-space:nowrap}.frente .pal b{font-size:1.35em}.frente .pal.lg{letter-spacing:-.04em;transform:scale(.8)}
 .frente .pal{color:var(--ink)}.board.c5 .frente .pal{font-size:min(3vw,15px)}
-#temas{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;justify-content:safe center;overflow-x:auto;padding:12px}
+#temas{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;justify-content:safe center;overflow-x:auto;padding:12px}
 
 /* ===== JANELAS ===== */
 .modal{position:fixed;inset:0;background:rgba(20,10,40,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
@@ -475,7 +475,7 @@ Object.assign(IMG,{
  Vassoura:des(TQ,`<g transform="rotate(24 110 110)">${re(105,30,10,92,5,'#d9a05a')+ca('M88 120H132L146 176H74Z','#ffd23f')+re(86,112,48,16,5,VM)+tr('M94 136L88 172M110 136V172M126 136L132 172','#e0a200',4)}</g>`),
  'Caixa de brinquedos':des(TQ,el(82,84,22,22,VM)+tr('M62 80Q82 92 102 80','#fff',5)+ca('M112 100V56L146 64V100Z','#5bc46a')+el(150,86,14,16,'#c08850')+re(46,98,128,72,8,'#5ba4f0')+ls('M110 156C78 138 88 112 110 126C132 112 142 138 110 156Z','#ffd23f'))
 });
-const letra=(l,x,y,k,c)=>`<text x="${x}" y="${y}" font-family="Baloo 2,Arial Rounded MT Bold,Arial,sans-serif" font-weight="800" font-size="${k}" fill="${c}" opacity=".9">${l}</text>`;
+const letra=(l,x,y,k,c)=>`<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-weight="900" font-size="${k}" fill="${c}" opacity=".9">${l}</text>`;
 const janela=(x,y)=>`<rect x="${x}" y="${y}" width="96" height="110" rx="8" fill="#bfe9ff" stroke="#fff" stroke-width="9"/><path d="M${x+48} ${y}v110M${x} ${y+55}h96" stroke="#fff" stroke-width="7"/>`;
 const predio=(x,y,w,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${640-y}" fill="${c}"/>${Array.from({length:Math.floor((600-y)/50)},(_,i)=>`<rect x="${x+14}" y="${y+18+i*50}" width="18" height="24" fill="#fff6c8"/><rect x="${x+w-32}" y="${y+18+i*50}" width="18" height="24" fill="#fff6c8"/>`).join('')}`;
 IMG['Letra A']=des(VM,`<g stroke="none">${letra('A',66,156,130,VM)}</g>`);
@@ -590,7 +590,7 @@ NOVOS.push(
   ['Letras dos bichos','🐱|Gato|G de gato. Miau!|L:G','🐮|Vaca|V de vaca. Muuu!|L:V','🐸|Sapo|S de sapo.|L:S','🐵|Macaco|M de macaco.|L:M','🐷|Porco|P de porco.|L:P','🦁|Leão|L de leão.|L:L'],
   ['Letras das comidas','🍌|Banana|B de banana.|L:B','🍓|Morango|M de morango.|L:M','🍍|Abacaxi|A de abacaxi.|L:A','🍐|Pera|P de pera.|L:P','🍒|Cereja|C de cereja.|L:C','🍊|Laranja|L de laranja.|L:L'],
   ['Letras dos brinquedos','⚽|Bola|B de bola.|L:B','🎲|Dado|D de dado.|L:D','🧸|Ursinho|U de ursinho.|L:U','🚂|Trenzinho|T de trenzinho. Piuí!|L:T','🤖|Robô|R de robô.|L:R','🎮|Videogame|V de videogame.|L:V'],
-  ['Letras do céu e da terra','🌙|Lua|L de lua.|L:L','⭐|Estrela|E de estrela.|L:E','☁️|Nuvem|N de nuvem.|L:N','🌳|Árvore|A de árvore.|L:A','🔥|Fogo|F de fogo.|L:F','⚡|Raio|R de raio.|L:R']]},
+  ['Letras da natureza','🌙|Lua|L de lua.|L:L','⭐|Estrela|E de estrela.|L:E','☁️|Nuvem|N de nuvem.|L:N','🌳|Árvore|A de árvore.|L:A','🔥|Fogo|F de fogo.|L:F','⚡|Raio|R de raio.|L:R']]},
  {n:'Reino das Formas',ic:'🔺',ici:'Triângulo',pi:'Coração',cor:RX,bg:'#b79cf5',fases:[
   ['Formas','⚪|Círculo|O círculo é redondo e não tem pontas.','⬜|Quadrado|O quadrado tem quatro lados iguais.','🔺|Triângulo|O triângulo tem três pontas.','▬|Retângulo|O retângulo é comprido, como uma porta.','💗|Coração|O coração é a forma do amor.','🔶|Losango|O losango parece uma pipa.'],
   ['Formas de verdade','⚪|Círculo|A bola é redonda como o círculo.|P:⚽:Bola','⬜|Quadrado|O presente parece um quadrado.|P:🎁:Presente','🔺|Triângulo|A fatia de pizza parece um triângulo.|P:🍕:Pizza','▬|Retângulo|A nota de dinheiro é um retângulo.|P:💵:Dinheiro','🔶|Losango|O ouros do baralho é um losango.|P:♦️:Carta de ouros','💗|Coração|O chocolate vem na caixa de coração.|P:💝:Caixa de coração'],
