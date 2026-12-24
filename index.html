@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Memória">
 <meta name="theme-color" content="#1b2a5e">
-<meta name="claude:search" content="Jogo da memória para crianças pequenas com mapa de fases. Um caminho em zigue-zague sobe por quatro mundos coloridos (fazenda, pomar, arco-íris e céu dos números), com 20 fases, estrelas e figurinhas de prêmio. Em cada fase a criança vira cartas para achar pares, ouve o nome das cartas e aprende uma curiosidade. Tem também um modo de jogo livre.">
+<meta name="claude:search" content="Jogo da memória para crianças pequenas com mapa de fases. Um caminho em zigue-zague sobe por quatro mundos coloridos (fazenda, pomar, arco-íris e céu dos números), com 50 fases em 10 mundos, estrelas e figurinhas de prêmio. Em cada fase a criança vira cartas para achar pares, ouve o nome das cartas e aprende uma curiosidade. Tem também um modo de jogo livre.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff7e8;--panel:#ffffff;--ink:#3b2a1a;--soft:#7a6450;--back1:#7c5cff;--back2:#ff6fa5;--ok:#2fbf71;--line:#f0dcc0;--chip:#fff0d6}
@@ -50,12 +50,32 @@ button{font-family:inherit}
 @keyframes pula{50%{transform:translate(-50%,-6px)}}
 @keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
+/* ===== ESCOLHA DO MUNDO ===== */
+#vMundos{background:linear-gradient(#1b2a5e,#4a2a93);min-height:100vh}
+.acoes{display:flex;gap:10px;justify-content:center;padding:16px 16px 4px}
+#vMundos .livre,#vMundos .adm{position:static}
+.mundos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:620px;margin:0 auto;padding:14px 16px 36px}
+.mcard{position:relative;border:5px solid #fff;border-radius:26px;background-size:cover;background-position:center bottom;font-family:inherit;color:#2b1d0e;height:206px;padding:0;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.28);touch-action:manipulation}
+.mcard .capa{position:absolute;left:50%;top:14px;width:104px;height:104px;margin-left:-52px;font-size:70px;line-height:104px;text-align:center}
+.mcard .capa img{width:100%;height:100%;display:block}
+.mcard .pe{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:0 0 19px 19px;padding:5px 6px 7px;font-weight:800;font-size:18px;line-height:1.1}
+.mcard .pe small{display:block;font-size:15px;font-weight:700;color:#7a5a00;margin-top:2px}
+.mcard.agora{border-color:#ffd23f;box-shadow:0 0 0 5px #e8407a,0 10px 0 5px rgba(0,0,0,.28)}
+.mcard .aqui{position:absolute;right:-8px;top:-14px;width:56px;height:56px;animation:pulo2 1.2s ease-in-out infinite}
+.mcard .aqui img{width:100%;height:100%;display:block}
+@keyframes pulo2{50%{transform:translateY(-6px)}}
+.mcard.trava{border-color:#d9dde4}.mcard.trava .capa{filter:grayscale(1);opacity:.55}.mcard.trava .pe{background:#e4e7ee;color:#4b5160}.mcard.trava .pe small{color:#4b5160}
+.mcard.trava::before{content:"";position:absolute;inset:0;border-radius:20px;background:rgba(30,34,60,.5)}
+.mcard .cad{position:absolute;left:50%;top:40px;transform:translateX(-50%);font-size:44px}
+.mcard.treme{animation:treme .4s}
+@media(prefers-reduced-motion:reduce){.mcard .aqui{animation:none}}
+@media (min-width:900px) and (orientation:landscape){.mundos{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1240px;gap:20px}}
+.irMundos{flex:none;width:52px;height:48px;border:0;border-radius:14px;background:var(--chip);font-size:24px;cursor:pointer}
+.nomeFase{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 13px);background:#fff;color:#2b1d0e;border-radius:12px;padding:2px 9px;font-size:15px;line-height:1.15;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 #0003}
+.nomeFase.esq{left:auto;right:calc(100% + 13px)}
+
 /* ===== TRILHA E MODO SECRETO ===== */
-#trilha{z-index:1}.mundo .nome{z-index:2}.fase,.premio,.portal{z-index:3}
-.mundo.fechado{filter:brightness(.5) saturate(.6)}
-.portal{position:absolute;left:50%;transform:translateX(-50%);width:min(300px,80%);border:5px solid #ffd23f;border-radius:28px;background:#2a1a5e;color:#fff;font-family:inherit;padding:18px 14px;cursor:pointer;box-shadow:0 0 34px #ffd23f88}
-.portal b{display:block;font-size:24px;line-height:1.15}.portal span{font-size:17px}.portal i{display:block;font-style:normal;font-size:52px;line-height:1.1}
-.portal.treme{animation:tremeP .4s}@keyframes tremeP{25%{transform:translateX(-52%)}75%{transform:translateX(-48%)}}
+#trilha{z-index:1}.mundo .nome{z-index:2}.fase,.premio{z-index:3}
 .frente .im.minha{border-radius:14px;object-fit:contain}
 .adm{position:fixed;left:14px;bottom:14px;z-index:6;border:0;border-radius:20px;background:var(--panel);width:54px;height:54px;font-size:26px;box-shadow:0 5px 0 rgba(0,0,0,.25);cursor:pointer}
 
@@ -82,7 +102,7 @@ button{font-family:inherit}
 
 /* ===== TELA CHEIA ===== */
 .fechar,.barra .fechar{flex:none;width:48px;height:48px;border:0;border-radius:14px;background:#e5484d;color:#fff;font-size:22px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation}
-.topo>div:first-child{flex:1}
+.topo>div{flex:1}
 .aviso{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:12;background:#2b1d0e;color:#fff;border-radius:18px;padding:12px 18px;font-size:17px;text-align:center;width:max-content;max-width:90vw}
 @media(max-width:380px){.topo h1{font-size:20px}.topo{gap:8px;padding:10px}.tot{font-size:17px}}
 
@@ -116,7 +136,7 @@ button{font-family:inherit}
 .figura img{width:130px;height:130px}
 .premio img,.coruja img{width:100%;height:100%;display:block}
 .nome img{width:28px;height:28px;vertical-align:-7px;margin-right:4px}
-.aprenda .ico img{width:64px;height:64px;display:block}
+.aprenda .ico img,.aprenda .ico svg{width:64px;height:64px;display:block}
 .chip .big img{width:30px;height:30px;vertical-align:-8px}
 .frente .bola{width:62%;aspect-ratio:1;border-radius:50%;border:4px solid rgba(0,0,0,.12)}
 .card.ok .frente{border-color:var(--ok);animation:pulo .5s ease}
@@ -152,7 +172,7 @@ body.teclas #mapa .fase:focus{z-index:4}
  #vJogo .dica{display:none}#vJogo{padding:12px 16px}#vJogo .row{margin:6px 0 0}
  #vJogo:not(.livreOn) .wrap,.aprenda{max-width:760px}
  .livreOn .board{max-width:min(94vw,calc((100vh - 425px)/var(--l,1)*.75*var(--c,4)),calc(250px*var(--c,4)))}
- .livreOn .wrap{max-width:980px}
+ .livreOn .wrap{max-width:1240px}
  .frente .e{font-size:72px}.frente .num{font-size:min(10vw,110px)}
 }
 @supports not (aspect-ratio:1){.card::before{content:"";display:block;padding-top:133.3%}.frente .bola::before{content:"";display:block;padding-top:100%}}
@@ -161,20 +181,28 @@ body.teclas #mapa .fase:focus{z-index:4}
 </head>
 <body>
 
-<section id="vMapa">
+<section id="vMundos">
 <div class="topo">
-<div><h1>🧠 Jogo da Memória</h1><small>Escolha uma fase no caminho</small></div>
+<div><h1>🧠 Jogo da Memória</h1><small>Escolha um mundo</small></div>
 <button class="tot" id="tot" aria-label="Total de estrelas. Segure para zerar o progresso">⭐ 0/60</button>
 <button class="fechar" hidden aria-label="Fechar a tela cheia">✕</button>
 </div>
+<div class="acoes"><button class="livre" id="btnLivre">🎲 Jogo livre</button><button class="adm" id="btnAdm" aria-label="Modo ADM">⚙️</button></div>
+<div class="mundos" id="mundos" aria-label="Mundos"></div>
+</section>
+
+<section id="vMapa" hidden>
+<div class="topo">
+<button class="irMundos" id="irMundos" aria-label="Escolher outro mundo">🌎</button>
+<div><h1 id="mapaTit"></h1><small id="mapaEst"></small></div>
+<button class="fechar" hidden aria-label="Fechar a tela cheia">✕</button>
+</div>
 <div id="mapa" aria-label="Mapa de fases"></div>
-<button class="adm" id="btnAdm" aria-label="Modo ADM">⚙️</button>
-<button class="livre" id="btnLivre">🎲 Jogo livre</button>
 </section>
 
 <section id="vAdm" hidden>
 <div class="wrap">
-<div class="barra"><button id="admVoltar" aria-label="Voltar ao mapa">🗺️</button><h2>⚙️ Modo ADM</h2><button class="fechar" hidden aria-label="Fechar a tela cheia">✕</button></div>
+<div class="barra"><button id="admVoltar" aria-label="Voltar aos mundos">🌎</button><h2>⚙️ Modo ADM</h2><button class="fechar" hidden aria-label="Fechar a tela cheia">✕</button></div>
 <div class="bloco"><h3>🖼️ Minhas cartas <small id="admQtd"></small></h3>
 <p>Escolha uma ou várias imagens. Depois escreva o nome e a frase que a voz vai falar.</p>
 <input type="file" id="admArq" accept="image/*" multiple hidden>
@@ -187,6 +215,7 @@ body.teclas #mapa .fase:focus{z-index:4}
 <label><input type="radio" name="uso" value="herois">Só os heróis</label></div>
 <p id="admDica" style="margin:10px 0 0"></p></div>
 <div class="bloco"><h3>🔓 Modo secreto</h3><p id="admLibTxt"></p><button class="bt lib" id="admLib"></button></div>
+<div class="bloco"><h3>🌎 Todos os mundos</h3><p id="admTudoTxt"></p><button class="bt lib" id="admTudo"></button></div>
 <div class="bloco"><h3>💾 Cópia das cartas</h3><p>As cartas ficam só neste aparelho. Salve uma cópia para não perder ou para levar a outro celular.</p>
 <input type="file" id="admImpArq" accept=".json,application/json" hidden>
 <div class="linha"><button class="bt" id="admExp">Salvar cópia</button><button class="bt" id="admImp">Abrir cópia</button><button class="bt" id="admSenha">Trocar senha</button></div></div>
@@ -208,6 +237,11 @@ body.teclas #mapa .fase:focus{z-index:4}
 <button class="chip" data-tema="cores"><span class="big">🎨</span>Cores</button>
 <button class="chip" data-tema="numeros"><span class="big">🔢</span>Números</button>
 <button class="chip" data-tema="herois" id="chipHerois" hidden><span class="big" data-im="Faísca">⚡</span>Heróis</button>
+<button class="chip" data-tema="m5"><span class="big" data-im="Baleia">🌊</span>Mar</button>
+<button class="chip" data-tema="m6"><span class="big" data-im="Tiranossauro">🦕</span>Dinos</button>
+<button class="chip" data-tema="m7"><span class="big" data-im="Tucano">🌴</span>Selva</button>
+<button class="chip" data-tema="m8"><span class="big" data-im="Vasinho">🐞</span>Jardim</button>
+<button class="chip" data-tema="m9"><span class="big" data-im="Urso-polar">🧊</span>Gelo</button>
 </div>
 <div class="row" id="niveis">
 <button class="chip on" data-pares="3">⭐ Fácil</button>
@@ -226,7 +260,7 @@ body.teclas #mapa .fase:focus{z-index:4}
 <div class="ico" id="aIco">🦉</div>
 <div><b id="aTit">Vamos aprender!</b><span id="aTxt">Cada par que você achar mostra uma curiosidade.</span></div>
 </section>
-<p class="dica">Dica para os pais: toque em 🔊 para ligar ou desligar a voz. No mapa, segure as estrelas para zerar o progresso.</p>
+<p class="dica">Dica para os pais: toque em 🔊 para ligar ou desligar a voz. Na tela dos mundos, segure as estrelas para zerar o progresso.</p>
 </section>
 
 <div class="aviso" id="aviso" role="status" hidden></div>
@@ -265,7 +299,7 @@ body.teclas #mapa .fase:focus{z-index:4}
 <div class="modal" id="zerar" role="dialog" aria-modal="true">
 <div class="box">
 <h2>Zerar o progresso?</h2>
-<p style="color:var(--soft);font-size:17px">Todas as estrelas e figurinhas somem e o mapa volta para a fase 1.</p>
+<p style="color:var(--soft);font-size:17px">Todas as estrelas e figurinhas somem e o jogo volta para a fase 1.</p>
 <div class="btns"><button class="perigo" id="zerarSim">Zerar</button><button id="zerarNao">Cancelar</button></div>
 </div>
 </div>
@@ -286,6 +320,85 @@ IMG['Faísca']='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22
 IMG['Nevasca']='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22 viewBox=%220 0 220 220%22%3E%3Ccircle cx=%22110%22 cy=%22110%22 r=%22109%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22110%22 cy=%22110%22 r=%2295%22 fill=%22%23fff%22 stroke=%22%235bc0ee%22 stroke-width=%2214%22/%3E%3Cg transform=%22translate(110 110) scale(.94) translate(-110 -114)%22%3E%3Cpath d=%22M86 122Q58 150 50 184Q82 176 110 188Q138 176 170 184Q162 150 134 122Z%22 fill=%22%239fe3ff%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22rotate(38 70 138)%22%3E%3Cellipse cx=%2270%22 cy=%22138%22 rx=%2210%22 ry=%2226%22 fill=%22%232d3f66%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3C/g%3E%3Cg transform=%22rotate(-38 150 138)%22%3E%3Cellipse cx=%22150%22 cy=%22138%22 rx=%2210%22 ry=%2226%22 fill=%22%232d3f66%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3C/g%3E%3Cellipse cx=%22110%22 cy=%22142%22 rx=%2238%22 ry=%2242%22 fill=%22%232d3f66%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Cellipse cx=%22110%22 cy=%22150%22 rx=%2226%22 ry=%2232%22 fill=%22%23fff%22 stroke=%22none%22 /%3E%3Cellipse cx=%2294%22 cy=%22184%22 rx=%2215%22 ry=%228%22 fill=%22%23ff9f2e%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Cellipse cx=%22126%22 cy=%22184%22 rx=%2215%22 ry=%228%22 fill=%22%23ff9f2e%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Cellipse cx=%22110%22 cy=%2288%22 rx=%2246%22 ry=%2242%22 fill=%22%232d3f66%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Cpath d=%22M110 70Q92 56 77 74Q66 98 88 116Q110 126 132 116Q154 98 143 74Q128 56 110 70Z%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%2292%22 cy=%2290%22 r=%229%22 fill=%22%233a1f12%22/%3E%3Ccircle cx=%2289%22 cy=%2287%22 r=%223.4%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2295%22 cy=%2294%22 r=%221.8%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22128%22 cy=%2290%22 r=%229%22 fill=%22%233a1f12%22/%3E%3Ccircle cx=%22125%22 cy=%2287%22 r=%223.4%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22131%22 cy=%2294%22 r=%221.8%22 fill=%22%23fff%22/%3E%3Cellipse cx=%2282%22 cy=%22105%22 rx=%227%22 ry=%224.5%22 fill=%22%23ff9aa8%22 opacity=%22.75%22/%3E%3Cellipse cx=%22138%22 cy=%22105%22 rx=%227%22 ry=%224.5%22 fill=%22%23ff9aa8%22 opacity=%22.75%22/%3E%3Cpath d=%22M100 100Q110 94 120 100Q110 114 100 100Z%22 fill=%22%23ff9f2e%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M74 60L70 34L88 44L96 20L110 40L124 20L132 44L150 34L146 60Q110 44 74 60Z%22 fill=%22%23bff0ff%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M96 30V44M124 30V44%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22translate(36 92) scale(1)%22 stroke=%22%235bc0ee%22 stroke-width=%224%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M0 -12V12M-10 -6L10 6M-10 6L10 -6%22/%3E%3C/g%3E%3Cg transform=%22translate(184 92) scale(1)%22 stroke=%22%235bc0ee%22 stroke-width=%224%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M0 -12V12M-10 -6L10 6M-10 6L10 -6%22/%3E%3C/g%3E%3Cg transform=%22translate(40 134) scale(0.7)%22 stroke=%22%235bc0ee%22 stroke-width=%224%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M0 -12V12M-10 -6L10 6M-10 6L10 -6%22/%3E%3C/g%3E%3Cg transform=%22translate(180 138) scale(0.7)%22 stroke=%22%235bc0ee%22 stroke-width=%224%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M0 -12V12M-10 -6L10 6M-10 6L10 -6%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E';
 IMG['Bipe']='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22 viewBox=%220 0 220 220%22%3E%3Ccircle cx=%22110%22 cy=%22110%22 r=%22109%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22110%22 cy=%22110%22 r=%2295%22 fill=%22%23fff%22 stroke=%22%2317a398%22 stroke-width=%2214%22/%3E%3Cg transform=%22translate(110 110) scale(.94) translate(-110 -114)%22%3E%3Cpath d=%22M110 48V30%22 fill=%22none%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%22110%22 cy=%2226%22 r=%229%22 fill=%22%23ff6fa5%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M80 146Q54 146 50 120M140 146Q166 146 170 120%22 fill=%22none%22 stroke=%22%234a2c1a%22 stroke-width=%2214%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M80 146Q54 146 50 120M140 146Q166 146 170 120%22 fill=%22none%22 stroke=%22%23c9d3df%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M38 118Q36 100 46 98V110H54V98Q64 100 62 118Q50 126 38 118Z%22 fill=%22%23ffc93c%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M158 118Q156 100 166 98V110H174V98Q184 100 182 118Q170 126 158 118Z%22 fill=%22%23ffc93c%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Crect x=%2288%22 y=%22172%22 width=%2214%22 height=%2214%22 rx=%223%22 fill=%22%23c9d3df%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Crect x=%22118%22 y=%22172%22 width=%2214%22 height=%2214%22 rx=%223%22 fill=%22%23c9d3df%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Crect x=%2276%22 y=%22182%22 width=%2232%22 height=%2213%22 rx=%226%22 fill=%22%23ffc93c%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Crect x=%22112%22 y=%22182%22 width=%2232%22 height=%2213%22 rx=%226%22 fill=%22%23ffc93c%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Crect x=%2278%22 y=%22128%22 width=%2264%22 height=%2248%22 rx=%2214%22 fill=%22%2362d2c0%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Crect x=%2292%22 y=%22138%22 width=%2236%22 height=%2226%22 rx=%228%22 fill=%22%23eafffb%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Cpath d=%22M110 160Q97 151 101 145Q106 141 110 147Q114 141 119 145Q123 151 110 160Z%22 fill=%22%23ff6fa5%22 stroke=%22none%22/%3E%3Crect x=%2252%22 y=%2272%22 width=%2214%22 height=%2228%22 rx=%226%22 fill=%22%23ffc93c%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Crect x=%22154%22 y=%2272%22 width=%2214%22 height=%2228%22 rx=%226%22 fill=%22%23ffc93c%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Crect x=%2262%22 y=%2246%22 width=%2296%22 height=%2278%22 rx=%2224%22 fill=%22%2362d2c0%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Crect x=%2274%22 y=%2259%22 width=%2272%22 height=%2252%22 rx=%2217%22 fill=%22%2324405e%22 stroke=%22%234a2c1a%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22 /%3E%3Ccircle cx=%2294%22 cy=%2282%22 r=%229%22 fill=%22%238dfcff%22/%3E%3Ccircle cx=%2291%22 cy=%2279%22 r=%223%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22126%22 cy=%2282%22 r=%229%22 fill=%22%238dfcff%22/%3E%3Ccircle cx=%22123%22 cy=%2279%22 r=%223%22 fill=%22%23fff%22/%3E%3Cpath d=%22M101 95Q110 104 119 95%22 fill=%22none%22 stroke=%22%238dfcff%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E';
 IMG.bg4='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22480%22 height=%221110%22 viewBox=%220 0 480 1110%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%231a1147%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%234a2a93%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d1568f%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22l%22 x1=%220%22 y1=%221%22 x2=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3a8%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fff3a8%22 stop-opacity=%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22480%22 height=%221110%22 fill=%22url(%23a)%22/%3E%3Ccircle cx=%22170%22 cy=%22159%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%2229%22 cy=%2279%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22192%22 cy=%22601%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22114%22 cy=%2243%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22219%22 cy=%2276%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22287%22 cy=%22439%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%2268%22 cy=%22233%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22303%22 cy=%2268%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22208%22 cy=%2255%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22290%22 cy=%22141%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%2278%22 cy=%22558%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22162%22 cy=%22578%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2257%22 cy=%22600%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22101%22 cy=%22386%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22369%22 cy=%2269%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22321%22 cy=%22215%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22277%22 cy=%22442%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22304%22 cy=%22469%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22132%22 cy=%22189%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2246%22 cy=%22593%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22258%22 cy=%22356%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22152%22 cy=%22628%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22267%22 cy=%22433%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%2282%22 cy=%22505%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22347%22 cy=%2284%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22409%22 cy=%22326%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22184%22 cy=%22613%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22413%22 cy=%22472%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22143%22 cy=%22490%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%2238%22 cy=%2267%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22163%22 cy=%22667%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22425%22 cy=%22461%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22202%22 cy=%22689%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22241%22 cy=%22368%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%2264%22 cy=%22510%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22398%22 cy=%22299%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22131%22 cy=%22412%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%2246%22 cy=%22175%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22286%22 cy=%22289%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22447%22 cy=%22568%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22217%22 cy=%22372%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22123%22 cy=%22159%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2282%22 cy=%22242%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2211%22 cy=%22501%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22139%22 cy=%22293%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22219%22 cy=%22552%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22294%22 cy=%22331%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22444%22 cy=%22532%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22351%22 cy=%2260%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22413%22 cy=%22577%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22209%22 cy=%22408%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22329%22 cy=%22415%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2239%22 cy=%22218%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2261%22 cy=%22353%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2257%22 cy=%225%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22279%22 cy=%22108%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%2218%22 cy=%2277%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22197%22 cy=%22157%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22182%22 cy=%22621%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%2267%22 cy=%22123%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22250%22 cy=%22500%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2278%22 cy=%22109%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22384%22 cy=%22276%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%2287%22 cy=%22533%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22275%22 cy=%22375%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22283%22 cy=%2232%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22334%22 cy=%2298%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22270%22 cy=%22380%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22400%22 cy=%22233%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22403%22 cy=%22519%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22119%22 cy=%22632%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22423%22 cy=%22415%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22107%22 cy=%22535%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22379%22 cy=%2234%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22246%22 cy=%22270%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22314%22 cy=%22357%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22183%22 cy=%22378%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2257%22 cy=%22237%22 r=%221.8%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22177%22 cy=%22214%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22465%22 cy=%22629%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22470%22 cy=%22673%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%2248%22 cy=%22681%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22405%22 cy=%22733%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22460%22 cy=%22187%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22175%22 cy=%2293%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22242%22 cy=%22416%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%22376%22 cy=%22167%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2219%22 cy=%22159%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22417%22 cy=%22676%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22428%22 cy=%22615%22 r=%221.8%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22184%22 cy=%22164%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%2272%22 cy=%2226%22 r=%221.2%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%22337%22 cy=%22110%22 r=%222.6%22 fill=%22%23fff%22 opacity=%221%22/%3E%3Ccircle cx=%2276%22 cy=%22449%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.5%22/%3E%3Ccircle cx=%2219%22 cy=%22262%22 r=%221.2%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3Ccircle cx=%22385%22 cy=%22170%22 r=%2266%22 fill=%22%23fff3a8%22 opacity=%22.18%22/%3E%3Ccircle cx=%22385%22 cy=%22170%22 r=%2250%22 fill=%22%23fff0b3%22/%3E%3Ccircle cx=%22370%22 cy=%22158%22 r=%229%22 fill=%22%23f0d98a%22/%3E%3Ccircle cx=%22398%22 cy=%22186%22 r=%2212%22 fill=%22%23f0d98a%22/%3E%3Ccircle cx=%22400%22 cy=%22150%22 r=%226%22 fill=%22%23f0d98a%22/%3E%3Cpath d=%22M70 860L-20 330H80Z%22 fill=%22url(%23l)%22/%3E%3Cpath d=%22M410 880L330 420H440Z%22 fill=%22url(%23l)%22/%3E%3Cg transform=%22translate(40 250) scale(1)%22 fill=%22%238f7be8%22 opacity=%220.5%22%3E%3Ccircle cx=%220%22 cy=%220%22 r=%2222%22/%3E%3Ccircle cx=%2226%22 cy=%22-10%22 r=%2228%22/%3E%3Ccircle cx=%2256%22 cy=%220%22 r=%2222%22/%3E%3Crect x=%22-14%22 y=%220%22 width=%2286%22 height=%2222%22 rx=%2211%22/%3E%3C/g%3E%3Cg transform=%22translate(330 390) scale(1.1)%22 fill=%22%238f7be8%22 opacity=%220.45%22%3E%3Ccircle cx=%220%22 cy=%220%22 r=%2222%22/%3E%3Ccircle cx=%2226%22 cy=%22-10%22 r=%2228%22/%3E%3Ccircle cx=%2256%22 cy=%220%22 r=%2222%22/%3E%3Crect x=%22-14%22 y=%220%22 width=%2286%22 height=%2222%22 rx=%2211%22/%3E%3C/g%3E%3Cg transform=%22translate(20 560) scale(1.2)%22 fill=%22%238f7be8%22 opacity=%220.4%22%3E%3Ccircle cx=%220%22 cy=%220%22 r=%2222%22/%3E%3Ccircle cx=%2226%22 cy=%22-10%22 r=%2228%22/%3E%3Ccircle cx=%2256%22 cy=%220%22 r=%2222%22/%3E%3Crect x=%22-14%22 y=%220%22 width=%2286%22 height=%2222%22 rx=%2211%22/%3E%3C/g%3E%3Cg transform=%22translate(360 640) scale(0.9)%22 fill=%22%238f7be8%22 opacity=%220.4%22%3E%3Ccircle cx=%220%22 cy=%220%22 r=%2222%22/%3E%3Ccircle cx=%2226%22 cy=%22-10%22 r=%2228%22/%3E%3Ccircle cx=%2256%22 cy=%220%22 r=%2222%22/%3E%3Crect x=%22-14%22 y=%220%22 width=%2286%22 height=%2222%22 rx=%2211%22/%3E%3C/g%3E%3Crect x=%220%22 y=%22780%22 width=%2270%22 height=%22330%22 rx=%226%22 fill=%22%233b2475%22/%3E%3Crect x=%2212%22 y=%22798%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%2234%22 y=%22798%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%2234%22 y=%22828%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%2234%22 y=%22888%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%2212%22 y=%22918%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%2234%22 y=%22948%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%2212%22 y=%22978%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%2234%22 y=%22978%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%2212%22 y=%221008%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%2212%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%2212%22 y=%221068%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%2234%22 y=%221068%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%2266%22 y=%22860%22 width=%2260%22 height=%22250%22 rx=%226%22 fill=%22%233b2475%22/%3E%3Crect x=%2278%22 y=%22878%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22100%22 y=%22878%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%2278%22 y=%22938%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%2278%22 y=%22968%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22100%22 y=%22968%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22100%22 y=%221028%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22100%22 y=%221058%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%2278%22 y=%221088%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22100%22 y=%221088%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22122%22 y=%22810%22 width=%2280%22 height=%22300%22 rx=%226%22 fill=%22%233b2475%22/%3E%3Crect x=%22134%22 y=%22828%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22156%22 y=%22858%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22178%22 y=%22858%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22156%22 y=%22888%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22178%22 y=%22888%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22134%22 y=%22918%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22156%22 y=%22918%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22134%22 y=%22948%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22156%22 y=%22948%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22178%22 y=%22948%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22134%22 y=%22978%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22156%22 y=%22978%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22178%22 y=%22978%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22134%22 y=%221008%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22156%22 y=%221008%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22134%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22156%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22178%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22290%22 y=%22830%22 width=%2270%22 height=%22280%22 rx=%226%22 fill=%22%233b2475%22/%3E%3Crect x=%22324%22 y=%22848%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22324%22 y=%22878%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22324%22 y=%22908%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22302%22 y=%22938%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22324%22 y=%22968%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22302%22 y=%22998%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22324%22 y=%22998%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22324%22 y=%221028%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22324%22 y=%221058%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22356%22 y=%22760%22 width=%2264%22 height=%22350%22 rx=%226%22 fill=%22%233b2475%22/%3E%3Crect x=%22368%22 y=%22778%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22390%22 y=%22778%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22390%22 y=%22808%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22368%22 y=%22838%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22390%22 y=%22838%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22390%22 y=%22868%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22390%22 y=%22898%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22368%22 y=%22928%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22368%22 y=%22958%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22368%22 y=%22988%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22368%22 y=%221018%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22368%22 y=%221048%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22390%22 y=%221048%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22416%22 y=%22840%22 width=%2264%22 height=%22270%22 rx=%226%22 fill=%22%233b2475%22/%3E%3Crect x=%22428%22 y=%22858%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22450%22 y=%22858%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22428%22 y=%22888%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22450%22 y=%22918%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22450%22 y=%22948%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22428%22 y=%22978%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22450%22 y=%22978%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22428%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22450%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22428%22 y=%221068%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%238a6fe0%22/%3E%3Crect x=%22450%22 y=%221068%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%236d53c4%22/%3E%3Crect x=%22-6%22 y=%22900%22 width=%2284%22 height=%22210%22 rx=%226%22 fill=%22%23251650%22/%3E%3Crect x=%226%22 y=%22918%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%2228%22 y=%22918%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%2250%22 y=%22918%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%226%22 y=%22948%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%2228%22 y=%22948%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%2250%22 y=%22948%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%226%22 y=%22978%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%2228%22 y=%22978%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%2228%22 y=%221008%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%226%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%2250%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%2250%22 y=%221068%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%2284%22 y=%22960%22 width=%2272%22 height=%22150%22 rx=%226%22 fill=%22%232d1b60%22/%3E%3Crect x=%22118%22 y=%221008%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%2296%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22140%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22140%22 y=%221068%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22160%22 y=%221005%22 width=%2260%22 height=%22105%22 rx=%226%22 fill=%22%23251650%22/%3E%3Crect x=%22172%22 y=%221023%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22194%22 y=%221023%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22172%22 y=%221053%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%22194%22 y=%221053%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22172%22 y=%221083%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22262%22 y=%22990%22 width=%2266%22 height=%22120%22 rx=%226%22 fill=%22%232d1b60%22/%3E%3Crect x=%22274%22 y=%221008%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22296%22 y=%221008%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22296%22 y=%221038%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22274%22 y=%221068%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22296%22 y=%221068%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22332%22 y=%22935%22 width=%2274%22 height=%22175%22 rx=%226%22 fill=%22%23251650%22/%3E%3Crect x=%22344%22 y=%22953%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22388%22 y=%22953%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22344%22 y=%22983%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22388%22 y=%22983%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%22344%22 y=%221013%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22366%22 y=%221013%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22388%22 y=%221013%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22344%22 y=%221043%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22366%22 y=%221043%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%22388%22 y=%221073%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%22410%22 y=%22885%22 width=%2276%22 height=%22225%22 rx=%226%22 fill=%22%232d1b60%22/%3E%3Crect x=%22422%22 y=%22903%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%22466%22 y=%22903%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22444%22 y=%22933%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22466%22 y=%22933%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%22422%22 y=%22963%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22466%22 y=%22963%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%22466%22 y=%22993%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%22422%22 y=%221023%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22466%22 y=%221023%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%22422%22 y=%221053%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22444%22 y=%221053%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect x=%22466%22 y=%221053%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22422%22 y=%221083%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffe9a3%22/%3E%3Crect x=%22444%22 y=%221083%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ff9f6b%22/%3E%3Crect x=%22466%22 y=%221083%22 width=%2211%22 height=%2215%22 rx=%222%22 fill=%22%23ffd95e%22/%3E%3Crect y=%221086%22 width=%22480%22 height=%2224%22 fill=%22%231a0f3c%22/%3E%3C/svg%3E';
+/* ---------- desenhos do pacote 1 (SVG feito em código) ---------- */
+const uriSvg=(w,h,s)=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`)}`;
+const moldura=(cor,s)=>`<circle cx="110" cy="110" r="109" fill="#fff"/><circle cx="110" cy="110" r="95" fill="#fff" stroke="${cor}" stroke-width="14"/>${s}`;
+const des=(cor,s)=>uriSvg(220,220,moldura(cor,`<g stroke="#4a2c1a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${s}</g>`));
+const el=(x,y,a,b,f,g)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"${g?` transform="rotate(${g} ${x} ${y})"`:''}/>`;
+const li=(x,y,a,b,f,g)=>el(x,y,a,b,f,g).replace('/>',' stroke="none"/>');
+const ca=(d,f)=>`<path d="${d}" fill="${f||'none'}"/>`;
+const ls=(d,f)=>`<path d="${d}" fill="${f}" stroke="none"/>`;
+const tr=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const re=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const olho=(x,y,r=8)=>li(x,y,r,r,'#3a1f12')+li(x-r*.3,y-r*.35,r*.38,r*.38,'#fff');
+const rosto=(x,y,d,r)=>olho(x-d,y,r)+olho(x+d,y,r)+li(x-d-7,y+14,7,4.5,'#ff9aa8')+li(x+d+7,y+14,7,4.5,'#ff9aa8')+ca(`M${x-8} ${y+11}Q${x} ${y+20} ${x+8} ${y+11}`);
+const AZ='#3aa0e8',VD='#5bb544',LJ='#ff8a1e',RS='#f0609a',GE='#5bc0ee';
+const ovo=(f,s)=>des(LJ,ca('M110 42C146 42 164 96 164 124C164 158 140 178 110 178C80 178 56 158 56 124C56 96 74 42 110 42Z',f)+s+tr('M80 84Q86 66 98 58','#ffffffaa',7));
+Object.assign(IMG,{
+ /* mar */
+ Baleia:des(AZ,ca('M160 116Q172 104 166 84Q184 84 186 98Q194 86 204 96Q200 118 176 134Z','#4a90e2').replace(/20\d/g,'192')+ca('M38 118Q40 74 92 74Q146 74 176 126Q160 164 98 164Q38 162 38 118Z','#4a90e2')+ca('M42 134Q74 146 128 134Q120 162 92 163Q50 162 42 134Z','#dff1ff')+ca('M106 146Q120 172 134 168Q136 150 126 138Z','#3a78c9')+tr('M90 72V56M90 56Q88 42 74 46M90 56Q92 42 106 46','#58c4f5',6)+olho(70,112)+li(60,128,7,4,'#ff9aa8')+ca('M44 126Q52 134 60 132')),
+ Polvo:des(AZ,ca('M64 124Q36 140 46 164Q58 176 64 160Q66 182 84 178Q94 174 92 160Q98 184 112 182Q126 180 126 160Q130 182 144 178Q156 172 154 156Q168 172 176 158Q180 138 156 124Z','#b06be0')+el(110,96,50,50,'#b06be0')+li(90,66,10,6,'#d5a5f5',-30)+rosto(110,100,20,9)),
+ 'Cavalo-marinho':des(AZ,ca('M134 92Q160 88 160 110Q156 126 134 122Z','#ffd23f')+ca('M88 60Q92 38 116 42Q140 46 138 78Q136 96 134 118Q132 142 112 154Q100 162 106 172Q116 178 118 168Q128 172 122 182Q104 194 90 178Q82 162 94 146Q104 132 98 114Q92 100 100 88Q84 92 66 88Q56 82 64 74Q80 74 88 60Z','#ff9f43')+ca('M100 44L104 30L114 40L124 30L126 46','#ffd23f')+tr('M108 104H130M108 118H130M108 132H124','#d9731a',4)+olho(108,66,7)+li(98,80,6,4,'#ff9aa8')),
+ 'Água-viva':des(AZ,tr('M80 116Q70 136 82 150Q90 164 80 178M100 116Q92 138 102 152Q108 168 100 182M122 116Q114 138 124 152Q130 168 122 182M142 116Q134 136 144 150Q152 164 142 178','#4a2c1a',13)+tr('M80 116Q70 136 82 150Q90 164 80 178M100 116Q92 138 102 152Q108 168 100 182M122 116Q114 138 124 152Q130 168 122 182M142 116Q134 136 144 150Q152 164 142 178','#ffa9d6',6)+ca('M52 116Q52 46 110 46Q168 46 168 116Q154 126 140 116Q124 128 110 116Q96 128 80 116Q66 126 52 116Z','#ff7fc0')+li(80,72,12,7,'#ffc4e2',-35)+rosto(110,86,20,8)),
+ 'Estrela-do-mar':des(AZ,ca('M110 38Q118 40 130 80Q172 78 180 90Q182 100 146 124Q162 164 154 174Q144 178 110 154Q76 178 66 174Q58 164 74 124Q38 100 40 90Q48 78 90 80Q102 40 110 38Z','#ff8a4c')+[[110,60],[158,92],[62,92],[142,156],[78,156]].map(p=>li(...p,5,5,'#ffd9a0')).join('')+rosto(110,106,16,8)),
+ Submarino:des(AZ,ca('M124 74V48H142','')+ca('M88 88V68H136V88Z','#ffb200')+ca('M164 124L184 104V148Z','#e5484d')+el(108,124,66,40,'#ffd23f')+[[72,120],[108,120],[144,120]].map(p=>el(...p,13,13,'#9fe0ff')+li(p[0]-4,p[1]-4,4,4,'#fff')).join('')+tr('M54 146Q108 164 162 146','#e0a200',5)),
+ 'Castelo de areia':des(AZ,ca('M110 58V34L132 42L110 50','#e5484d')+ca('M88 92V58H98V66H105V58H115V66H122V58H132V92Z','#f5cf7d')+ca('M54 164V88H64V96H74V88H84V96H94V88H126V96H136V88H146V96H156V88H166V164Z','#f7dc9a')+ca('M96 164V138Q110 116 124 138V164Z','#a8703c')+el(74,120,6,8,'#a8703c')+el(146,120,6,8,'#a8703c')+ca('M40 166Q110 150 180 166Q150 184 110 184Q70 184 40 166Z','#f0c060')),
+ 'Baú':des(AZ,li(110,104,60,20,'#ffe680')+ca('M50 96Q50 52 82 52H138Q170 52 170 96Z','#b8763a')+ca('M56 100Q70 78 84 92Q96 72 110 90Q124 72 138 92Q152 78 164 100Z','#ffd23f')+li(84,98,5,5,'#e5484d')+li(134,98,5,5,'#2fbf71')+re(48,102,124,64,8,'#a8602a')+re(66,102,12,64,2,'#ffc93c')+re(142,102,12,64,2,'#ffc93c')+re(96,96,28,32,6,'#ffc93c')+li(110,108,5,5,'#4a2c1a')+tr('M110 110V118','#4a2c1a',5)),
+ /* dinossauros */
+ Tiranossauro:des(LJ,ca('M128 128Q168 140 182 112Q184 160 128 172Z','#6cc04a')+ca('M92 104H134Q148 140 132 164H92Q78 140 92 104Z','#6cc04a')+li(106,140,16,20,'#d8f0a8')+ca('M88 158H110V180H80Q80 168 88 166ZM116 158H138V180H110Q110 168 116 166Z','#5aa83c')+ca('M56 60Q58 42 88 42H122Q148 44 146 78Q144 108 116 110H70Q50 108 52 92H88','#6cc04a')+ca('M54 90L60 80L67 90L74 80L81 90L88 80L94 90Z','#fff')+olho(104,64,9)+li(66,60,3,3,'#3a1f12')+li(114,86,7,5,'#ff9aa8')+ca('M90 120Q74 118 72 130M94 132Q80 132 78 142')),
+ Braquiossauro:des(LJ,ca('M138 132Q176 128 184 156Q160 146 140 158Z','#5cb8d6')+re(74,142,18,38,7,'#4aa3c2')+re(130,142,18,38,7,'#4aa3c2')+ca('M58 44Q86 32 98 52Q104 64 98 82Q94 104 112 106Q154 108 154 142Q150 164 110 164Q68 164 66 128Q66 104 74 84Q50 84 46 66Q46 50 58 44Z','#5cb8d6')+li(106,146,26,10,'#c9edf7')+olho(76,58,7)+ca('M50 70Q60 78 68 72')+[[118,122],[134,130],[86,112]].map(p=>li(...p,6,5,'#3a8fae')).join('')),
+ 'Tricerátops':des(LJ,ca('M140 130Q176 128 184 152Q160 152 140 160Z','#b98ae0')+re(92,146,20,34,7,'#a070cc')+re(134,146,20,34,7,'#a070cc')+el(126,130,40,32,'#b98ae0')+ca('M88 46Q120 42 128 74Q136 108 108 128Q84 128 78 90Z','#ff9f6b')+[[106,62],[118,82],[114,106]].map(p=>li(...p,5,5,'#ffd9a0')).join('')+el(78,102,36,29,'#b98ae0')+ca('M72 78Q62 54 48 46Q50 70 60 82ZM92 78Q94 54 86 40Q74 56 78 78Z','#fff5d6')+ca('M46 94Q36 84 38 72Q50 78 56 88Z','#fff5d6')+olho(80,98,8)+li(90,114,7,4.5,'#ff9aa8')+ca('M46 112Q58 122 70 116')),
+ Estegossauro:des(LJ,ca('M76 92L64 66L90 72L94 46L112 68L128 44L138 74L160 66L152 98Z','#ff8a4c')+ca('M146 122Q178 124 186 104Q188 146 146 154Z','#f2c641')+re(78,144,18,36,7,'#dcae28')+re(130,144,18,36,7,'#dcae28')+ca('M34 134Q34 114 56 114Q74 82 114 82Q156 84 160 130Q158 160 110 160Q78 160 64 146Q36 152 34 134Z','#f2c641')+olho(54,126,7)+li(64,138,6,4,'#ff9aa8')+ca('M38 138Q44 144 52 142')+[[104,108],[126,116],[108,130]].map(p=>li(...p,6,5,'#d99a1c')).join('')),
+ Pterossauro:des(LJ,ca('M100 104Q70 60 32 78Q50 90 52 108Q66 104 74 120Q86 116 98 134ZM122 104Q150 60 188 78Q170 90 168 108Q154 104 146 120Q134 116 122 134Z','#ff8f8f')+el(111,126,18,32,'#f06f6f')+ca('M102 154L98 172M120 154L124 172')+ca('M112 60Q140 40 156 44Q148 68 128 80Z','#ffd23f')+el(110,80,22,20,'#f06f6f')+ca('M92 78Q66 84 50 100Q78 104 100 96Z','#ffd23f')+olho(108,76,7)),
+ Anquilossauro:des(LJ,ca('M150 136Q168 138 172 122','')+tr('M146 138Q168 142 174 122','#4a2c1a',16)+tr('M146 138Q168 142 174 122','#7dbb8a',9)+el(174,108,15,13,'#a8703c')+re(72,146,18,32,7,'#62a071')+re(126,146,18,32,7,'#62a071')+el(56,132,24,20,'#7dbb8a')+ca('M58 140Q62 84 108 82Q154 84 158 140Q108 164 58 140Z','#c08850')+[[78,98],[98,86],[120,86],[140,98]].map(([x,y])=>ca(`M${x-9} ${y+5}L${x} ${y-15}L${x+9} ${y+5}Z`,'#fff0c4')).join('')+[[88,120],[110,112],[132,120],[110,136]].map(p=>li(...p,7,6,'#8f5c2c')).join('')+olho(50,128,6)+ca('M40 142Q48 148 56 143')),
+ 'Ovo listrado':ovo('#ffe08a',ls('M66 88H154L160 106H60ZM56 126H164L162 144H59Z','#ff6b6b')),
+ 'Ovo de bolinhas':ovo('#a6e3ff',[[90,92],[130,84],[112,120],[76,128],[146,126],[96,156],[130,154]].map(p=>li(...p,10,10,'#2f7fd1')).join('')),
+ 'Ovo de estrelas':ovo('#c9a4f5',[[92,96],[134,110],[86,142],[126,154]].map(([x,y])=>ls(`M${x} ${y-15}l4.5 10 11 1-8 7.500 2.500 11-10-6-10 6 2.500-11-8-7.500 11-1z`,'#ffe14d')).join('')),
+ 'Ovo ondulado':ovo('#b6ec9a',tr('M72 92Q81 78 91 92T110 92T129 92T148 92M63 122Q75 106 86 122T110 122T134 122T157 122M68 150Q78 136 89 150T110 150T131 150T152 150','#2f9e55',8)),
+ 'Ovo de coração':ovo('#ffd3e6',[[110,92,1.1],[84,132,.9],[136,134,.9]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})">${ls('M0 16C-28-4-16-20 0-8C16-20 28-4 0 16Z','#e8407a')}</g>`).join('')),
+ 'Bebê dino':des(LJ,el(110,94,40,40,'#6cc04a')+ca('M98 56L104 40L111 54L120 42L124 58','#ffb347')+rosto(110,92,17,8)+ca('M54 122L70 108L84 124L98 108L112 124L126 108L140 124L152 108L166 122Q162 176 110 178Q58 176 54 122Z','#fff0c4')+li(84,146,8,7,'#ffb347')+li(120,156,9,7,'#ffb347')+li(144,140,7,6,'#ffb347')),
+ Osso:des(LJ,`<g transform="rotate(-38 110 110)">${ca('M66 98H154Q148 76 166 76Q182 78 178 96Q190 108 180 122Q168 134 154 122H66Q52 134 40 122Q30 108 42 96Q38 78 54 76Q72 76 66 98Z','#fff3d9')}</g>`),
+ Pegada:des(LJ,el(110,130,34,32,'#b8763a')+el(70,82,14,24,'#b8763a',-24)+el(110,66,14,26,'#b8763a')+el(150,82,14,24,'#b8763a',24)+li(110,134,20,17,'#8f5524')),
+ Amonite:des(LJ,ca('M110 46Q172 48 172 112Q168 174 108 174Q50 170 50 116Q54 74 96 72Q134 74 134 112Q130 140 106 138Q86 134 88 114Q94 102 106 108','#e8c28a')+tr('M136 58L122 78M164 88L136 98M170 122L134 120M152 158L124 132M112 172L108 140M70 158L92 134M52 126L86 118M64 88L92 104','#b07a3c',5)),
+ /* selva */
+ Tucano:des(VD,ca('M92 156L84 184H112L114 156Z','#3a3a4a')+el(118,122,36,46,'#3a3a4a')+el(104,126,20,30,'#fff')+el(110,74,28,26,'#3a3a4a')+el(102,74,17,17,'#fff')+ca('M90 66Q52 48 36 86Q36 98 46 98Q60 84 92 86Z','#ff9f1c')+ls('M52 64Q38 72 38 92Q46 90 50 84Z','#e5484d')+olho(104,72,7)+tr('M130 108Q146 126 132 148','#6a6a80',5)),
+ Flamingo:des(VD,tr('M106 138V184M126 138L134 160L122 184','#e8407a',5)+ca('M84 118Q96 96 128 100Q160 102 170 124Q148 148 114 146Q84 142 84 118Z','#ff8fbf')+tr('M92 122Q64 106 82 82Q100 64 84 52','#4a2c1a',18)+tr('M92 122Q64 106 82 82Q100 64 84 52','#ff8fbf',11)+el(80,54,17,15,'#ff8fbf')+ca('M66 52Q48 56 52 76Q62 74 70 64Z','#3a3a4a')+olho(82,51,5)+tr('M118 118Q136 130 154 120','#e8609a',5)),
+ /* jardim */
+ Regador:des(RS,tr('M140 92Q184 90 172 130Q166 148 146 148','#4a2c1a',16)+tr('M140 92Q184 90 172 130Q166 148 146 148','#2fa7a0',8)+ca('M82 142L48 92L60 84L90 116Z','#3fc4bc')+ca('M36 96L66 72L70 82L46 104Z','#ffd23f')+ca('M80 88H146L152 166H76Z','#3fc4bc')+el(113,88,33,9,'#2fa7a0')+tr('M42 114V122M54 118V130M36 130V138','#58b8f5',6)+ls('M112 146C90 130 98 114 112 124C126 114 134 130 112 146Z','#ffd23f')),
+ Balde:des(RS,tr('M66 86Q110 14 154 86','#8a8fa0',6)+ca('M62 86H158L144 170H76Z','#ff6b6b')+el(110,86,48,14,'#a8602a')+ls('M66 108H154L151 124H69Z','#ffd23f')),
+ Vasinho:des(RS,ca('M110 122V72')+tr('M110 122V76','#3f9e4a',8)+ca('M110 104Q82 104 78 82Q104 78 110 104ZM110 96Q138 96 142 74Q116 70 110 96Z','#6cc04a')+el(110,62,15,15,'#ffd23f')+re(66,116,88,20,6,'#e07a45')+ca('M74 136H146L136 178H84Z','#d2653a')+rosto(110,150,14,6)),
+ Ninho:des(RS,el(84,108,18,24,'#a6e3ff',-10)+el(112,102,18,25,'#fff0c4')+el(140,108,18,24,'#ffc4dc',10)+ca('M44 116Q110 142 176 116Q172 168 110 170Q48 168 44 116Z','#b8763a')+tr('M58 134Q90 152 120 144M78 156Q120 162 154 136M100 132Q130 138 160 126M60 146Q74 158 92 158','#7a4a1c',4)),
+ 'Casinha de pássaro':des(RS,re(103,150,14,36,3,'#a8602a')+re(68,88,84,68,6,'#7ed0f0')+ca('M54 94L110 44L166 94L156 104L110 64L64 104Z','#e5484d')+el(110,112,17,17,'#4a2c1a')+li(110,114,10,10,'#ffd23f')+li(106,111,2.500,2.500,'#3a1f12')+li(114,111,2.500,2.500,'#3a1f12')+ls('M106 115H114L110 121Z','#ff8a1e')+tr('M110 138V146','#a8602a',8)),
+ 'Vaga-lume':des(RS,li(110,152,48,34,'#fff59a')+el(80,102,17,32,'#cfeeff',34)+el(140,102,17,32,'#cfeeff',-34)+el(110,142,23,34,'#ffe14d')+tr('M90 134H130M91 150H129','#e0a200',5)+el(110,84,29,26,'#6a5acd')+ca('M98 60Q92 42 80 44M122 60Q128 42 140 44')+li(80,44,5,5,'#ffe14d')+li(140,44,5,5,'#ffe14d')+rosto(110,82,12,7)),
+ /* polo norte */
+ 'Urso-polar':des(GE,el(70,66,18,18,'#f4f9fd')+el(150,66,18,18,'#f4f9fd')+li(70,68,8,8,'#ffc4d4')+li(150,68,8,8,'#ffc4d4')+el(110,108,60,54,'#f4f9fd')+el(110,128,26,20,'#fff')+el(110,118,10,7,'#3a1f12')+tr('M110 126V132M100 134Q105 140 110 133Q115 140 120 134','#4a2c1a',4)+olho(86,98,9)+olho(134,98,9)+li(70,120,9,6,'#ff9aa8')+li(150,120,9,6,'#ff9aa8')+ca('M62 146Q110 176 158 146L162 164Q110 192 58 164Z','#e5484d')),
+ Foca:des(GE,ca('M140 146Q168 128 184 138Q180 152 170 154Q182 162 174 172Q150 172 136 164Z','#8a9bb5')+ca('M58 86Q58 44 96 44Q134 46 136 92Q160 130 152 166Q110 182 62 168Q62 130 58 86Z','#a9b9d1')+li(96,142,26,26,'#dfe8f4')+ca('M70 146Q44 152 42 172Q62 176 80 162ZM122 148Q142 154 146 176Q126 178 112 162Z','#8a9bb5')+olho(78,82,9)+olho(114,82,9)+el(96,100,20,13,'#dfe8f4')+li(96,94,7,5,'#3a1f12')+tr('M70 98L54 94M70 104L54 106M122 98L138 94M122 104L138 106','#4a2c1a',3)),
+ Gorro:des(GE,ca('M58 134Q56 66 110 66Q164 66 162 134Z','#e5484d')+tr('M70 104Q82 90 94 104T118 104T142 104T154 106','#fff',7)+re(48,130,124,34,14,'#fff0c4')+tr('M70 136V158M90 136V158M110 136V158M130 136V158M150 136V158','#e0c48a',4)+el(110,54,19,18,'#fff0c4')),
+ Cachecol:des(GE,ca('M116 104L148 98L160 164L130 170Z','#4a90e2')+tr('M134 170L136 182M146 168L148 180M157 166L160 177','#ffd23f',6)+ca('M46 84Q50 60 110 60Q170 60 174 84Q172 116 110 116Q48 116 46 84Z','#5ba4f0')+el(110,80,40,11,'#2f6db8')+tr('M128 124L152 119M131 142L155 137','#ffd23f',7)+tr('M60 98L66 86M84 110L88 98M156 104L150 92','#ffd23f',7)),
+ Luva:des(GE,ca('M74 142V86Q74 46 108 46Q142 46 142 86V98Q156 78 170 90Q178 102 142 142Z','#b06be0')+re(66,138,84,32,10,'#fff0c4')+tr('M84 144V164M100 144V164M116 144V164M132 144V164','#e0c48a',4)+ls('M108 118C84 100 94 82 108 94C122 82 132 100 108 118Z','#ffd23f')),
+ Casaco:des(GE,ca('M72 78L40 134L62 148L78 122ZM148 78L180 134L158 148L142 122Z','#2f9e55')+ca('M72 74H148V170H72Z','#3fbf6d')+ca('M76 80Q78 46 110 46Q142 46 144 80Q110 98 76 80Z','#fff0c4')+li(110,72,20,14,'#2f9e55')+tr('M110 90V168','#4a2c1a',4)+[104,126,148].map(y=>li(120,y,5,5,'#ffd23f')).join('')+re(80,132,18,20,4,'#2f9e55')),
+ Meia:des(GE,ca('M88 66H138V122Q140 134 158 144Q174 156 158 172H112Q88 170 88 142Z','#ff8a4c')+ls('M90 92H136V104H90ZM90 116H137Q138 124 142 130H90Z','#ffe08a')+ca('M158 144Q174 156 158 172H138Q136 152 158 144Z','#e5484d')+re(80,46,66,24,9,'#fff0c4')),
+ Iglu:des(GE,ca('M42 156Q42 66 110 66Q178 66 178 156Z','#dff3ff')+tr('M46 126H174M60 96H160M110 68V96M82 98V126M138 98V126M62 128V154M158 128V154','#8cc8ea',4)+ca('M78 156V138Q80 110 110 110Q140 110 142 138V156Z','#b9e2f7')+ca('M90 156V140Q92 124 110 124Q128 124 130 140V156Z','#2f4a78')+ca('M34 158Q110 146 186 158Q150 176 110 176Q70 176 34 158Z','#fff').replace('M34','M40').replace('186','180')),
+ 'Aurora boreal':des(GE,li(110,110,87,87,'#22306b')+tr('M44 104Q70 60 100 86T172 70','#4be3a0',20)+tr('M44 124Q74 84 104 108T174 94','#7ce8d8',12)+tr('M50 82Q78 44 108 64T160 50','#c78af0',12)+[[70,50],[136,42],[60,140],[158,122]].map(p=>li(...p,3,3,'#fff')).join('')+ls('M32 148L66 122L92 146L128 114L188 150Q170 196 110 197Q50 196 32 148Z','#fff')+ls('M66 122L52 133L66 138L78 133ZM128 114L112 128L126 134L146 125Z','#b9dcf2')),
+ 'Trenó':des(GE,tr('M42 164H156Q182 164 178 142','#4a2c1a',11)+tr('M42 164H156Q182 164 178 142','#ffc93c',5)+tr('M74 142V162M134 142V162','#4a2c1a',7)+ca('M46 72Q62 70 66 96Q70 114 92 114H136Q158 112 162 90Q172 92 170 112Q166 144 136 144H76Q48 142 46 72Z','#e5484d')+re(86,82,26,30,4,'#2fbf71')+tr('M99 82V112','#ffd23f',6)+el(130,98,17,17,'#5ba4f0'))
+});
+/* cenários dos mundos novos */
+const nv=(x,y,k,c,o)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="${c}" opacity="${o||1}"><circle r="26"/><circle cx="32" cy="6" r="20"/><circle cx="-32" cy="6" r="20"/><rect x="-50" y="6" width="100" height="20" rx="10"/></g>`;
+const cena=(a,b,c,s)=>uriSvg(480,860,`<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="480" height="860" fill="url(#a)"/>${s}`);
+const ff=(d,f,o)=>`<path d="${d}" fill="${f}"${o?` opacity="${o}"`:''}/>`;
+const palma=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0Q14-70 4-130" stroke="#8a5a2b" stroke-width="16" fill="none"/>${[-160,-125,-60,-20,25,205].map(g=>`<path d="M0 0Q40-26 86 6Q42 4 0 0Z" fill="#2f8f3e" transform="translate(4 -130) rotate(${g})"/>`).join('')}</g>`;
+const flor=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0V54" stroke="#2f8f3e" stroke-width="7"/>${[0,72,144,216,288].map(g=>`<circle cy="-15" r="12" fill="${c}" transform="rotate(${g})"/>`).join('')}<circle r="10" fill="#ffd23f"/></g>`;
+const pinho=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-8" width="16" height="26" fill="#7a4a22"/><path d="M-50 4L0-60L50 4ZM-40-34L0-94L40-34ZM-28-72L0-122L28-72Z" fill="#2e7d6b"/><path d="M-28-72L0-122L28-72L12-80L0-70L-12-80ZM-40-34L-26-54L-12-44L0-52L12-44L26-54L40-34L20-40L0-30L-20-40Z" fill="#fff"/></g>`;
+const bolhas=[[60,200,9],[74,170,5],[410,330,11],[428,300,6],[90,470,8],[380,560,7],[250,90,6],[330,150,9],[40,640,7]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".45"/>`).join('');
+const coral=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="${c}" stroke-width="16" stroke-linecap="round" fill="none"><path d="M0 0V-90M0-30Q-34-34-34-70M0-46Q32-50 32-88"/></g>`;
+const alga=(x,y,h)=>`<path d="M${x} ${y}q-22-${h/4} 0-${h/2}t0-${h/2}" stroke="#1f9a6b" stroke-width="13" stroke-linecap="round" fill="none"/>`;
+Object.assign(IMG,{
+ bg5:cena('#7fe0f5','#2f9fe0','#145a9e',ff('M80 0L10 480H150L150 0ZM230 0L240 520H360L300 0Z','#fff','.12')+bolhas+alga(24,800,240)+alga(56,810,170)+alga(456,800,270)+ff('M0 780Q120 730 240 776T480 762V860H0Z','#f3d694')+coral(100,800,.9,'#ff7f9a')+coral(400,796,1,'#ff9f43')+coral(356,812,.6,'#c77df0')),
+ bg6:cena('#ffd9a0','#ffb87a','#e8935a',`<circle cx="390" cy="110" r="46" fill="#fff2b0"/>`+nv(110,90,1,'#fff','.7')+ff('M40 400L170 170H240L380 400Z','#a8604a')+ff('M170 170H240L262 206L232 236L210 206L186 240L150 206Z','#ff6b3d')+nv(206,136,.7,'#8a6a6a','.6')+ff('M0 380Q130 320 260 380T480 350V860H0Z','#a5c25a')+ff('M0 560Q160 500 300 570T480 540V860H0Z','#86ad45')+palma(48,540,.9)+palma(440,500,.8)+ff('M0 740Q140 690 270 750T480 720V860H0Z','#6b9638')+palma(446,790,.8)),
+ bg7:cena('#c9f2b0','#6cc26a','#2c7a45',nv(360,90,1,'#fff','.7')+ff('M0 260Q120 190 240 250T480 220V860H0Z','#4fae5b')+ff('M0 470Q140 400 260 470T480 430V860H0Z','#3c9650')+ff('M200 440Q250 560 180 640T260 860H380Q250 720 300 620T250 440Z','#6fd0ee')+palma(50,420,1.1)+palma(436,400,1)+ff('M0 0H60Q40 90 0 130ZM480 0H400Q430 110 480 160Z','#2f8f3e')+palma(34,720,.9)+palma(452,700,1)+ff('M0 800Q60 730 130 800Q200 760 250 810Q330 750 390 800Q440 760 480 790V860H0Z','#1f6a3a')),
+ bg8:cena('#aee4ff','#d8f5c8','#8fd66b',`<circle cx="80" cy="90" r="42" fill="#ffe36b"/>`+nv(340,100,1.1,'#fff','.95')+nv(170,210,.7,'#fff','.8')+ff('M0 330Q130 260 260 330T480 300V860H0Z','#a5df7a')+ff('M0 540Q150 480 290 545T480 520V860H0Z','#86cd5e')+Array.from({length:9},(_,i)=>`<path d="M${i*58-4} 420V346L${i*58+16} 326L${i*58+36} 346V420Z" fill="#fff" opacity=".85"/>`).join('')+`<rect y="372" width="480" height="13" fill="#fff" opacity=".85"/>`+flor(40,560,1,'#ff7fb0')+flor(440,570,1.1,'#a77bf0')+flor(426,300,.7,'#ff9f43')+ff('M0 750Q150 700 290 760T480 730V860H0Z','#6bb948')+flor(52,740,1.2,'#ff6b6b')+flor(400,756,1.1,'#ffffff')+flor(452,740,1,'#ff7fb0')),
+ bg9:cena('#1f2d6b','#4a7fc4','#bfe6fa',[[50,60],[130,120],[420,70],[360,190],[60,250],[250,50],[440,260]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.500" fill="#fff"/>`).join('')+`<g fill="none" stroke-linecap="round" opacity=".6"><path d="M-20 200Q110 90 240 160T500 110" stroke="#4be3a0" stroke-width="42"/><path d="M-20 250Q120 150 250 210T500 170" stroke="#a08af0" stroke-width="22"/></g>`+ff('M0 460L110 300L200 420L320 270L480 470V860H0Z','#8fbfe6')+ff('M110 300L76 350L104 344L122 356L146 348ZM320 270L276 326L312 318L336 332L366 326Z','#fff')+ff('M0 480Q140 420 270 490T480 460V860H0Z','#e4f5fd')+pinho(48,520,.9)+pinho(436,500,1)+ff('M0 670Q150 610 290 680T480 650V860H0Z','#f6fcff')+pinho(440,720,1.1)+pinho(40,730,.8)+ff('M0 800Q160 760 480 806V860H0Z','#d5edf9'))
+});
 const im=(k,c)=>IMG[k]?`<img class="${c||'im'}" src="${IMG[k]}" alt="" draggable="false">`:'';
 const TEMAS={
  animais:[
@@ -348,7 +461,53 @@ const MUNDOS=[
  {n:'Céu dos Números',ic:'🔢',ici:'estrela',pi:'foguete',tema:'numeros',bg:'linear-gradient(#1b2a5e,#3c3a8f)',deco:['✨','🌙','⭐','🪐','✨'],premio:'🚀'},
  {n:'Cidade dos Heróis',ic:'⚡',ici:'Faísca',pi:'trofeu',tema:'herois',bg:'linear-gradient(#1a1147,#d1568f)',deco:[],premio:'🏆'}
 ];
-const PARES=[2,3,3,4,5],PARES_H=[4,5,6,6,8],TEMPOS={4:70,9:65,14:60,19:70,24:150},VIDAS={3:6,8:5,13:5,18:6,23:8},N=25,SEC=20,XS=[50,78,56,22,44],PASSO=130,GAP=150,BASE=110;
+/* ---------- mundos novos: cada fase tem o seu tema ----------
+   Carta: 'emoji|Nome|Frase'. Se existir IMG[Nome], usa o desenho; se não, o emoji na moldura. */
+const NOVOS=[
+ {n:'Fundo do Mar',ic:'🌊',ici:'Baleia',pi:'Baú',cor:AZ,bg:'#2f9fe0',fases:[
+  ['Peixes','🐟|Peixinho|O peixinho respira debaixo da água.','🐠|Peixe listrado|O peixe listrado mora no recife colorido.','🐡|Baiacu|O baiacu enche como um balão.','🦈|Tubarão|O tubarão nada rápido e tem muitos dentes.','🐬|Golfinho|O golfinho pula e adora brincar.','🐳|Baleia|A baleia é enorme e solta água para cima.'],
+  ['Conchas e amigos','🐚|Concha|Na concha mora um bichinho bem mole.','🦀|Caranguejo|O caranguejo anda de lado.','🐙|Polvo|O polvo tem oito braços.','🌊|Cavalo-marinho|O cavalo-marinho nada em pé.','🌊|Água-viva|A água-viva parece um guarda-chuva.','⭐|Estrela-do-mar|A estrela-do-mar pode ter cinco braços.'],
+  ['Barcos','⛵|Veleiro|O veleiro anda com a força do vento.','🚢|Navio|O navio é gigante e leva muita gente.','🚤|Lancha|A lancha corre rápido na água.','🛶|Canoa|Na canoa a gente rema, rema, rema.','⚓|Âncora|A âncora segura o barco no lugar.','🌊|Submarino|O submarino passeia no fundo do mar.'],
+  ['Praia','⛱️|Guarda-sol|O guarda-sol faz uma sombra gostosa.','🍦|Sorvete|O sorvete é geladinho e derrete no sol.','🕶️|Óculos de sol|Os óculos protegem os olhos do sol.','🏖️|Castelo de areia|Com areia molhada dá para fazer um castelo.','🌴|Coqueiro|O coqueiro é alto e dá coco.','🏄|Surfista|O surfista fica em pé na onda.'],
+  ['Tesouro','💰|Baú|O baú guarda o tesouro do pirata.','👑|Coroa|A coroa fica na cabeça do rei e da rainha.','💍|Anel|O anel brilha no dedo.','💎|Diamante|O diamante é uma pedra que brilha muito.','🗺️|Mapa|O mapa mostra o caminho do tesouro.','🗝️|Chave|A chave abre o baú.']]},
+ {n:'Vale dos Dinossauros',ic:'🦕',ici:'Braquiossauro',pi:'Tiranossauro',cor:LJ,bg:'#86ad45',fases:[
+  ['Dinossauros','🦖|Tiranossauro|O tiranossauro tinha dentes grandes e braços curtinhos.','🦕|Braquiossauro|O braquiossauro tinha o pescoço muito comprido.','🦕|Tricerátops|O tricerátops tinha três chifres.','🦕|Estegossauro|O estegossauro tinha placas nas costas.','🦕|Pterossauro|O pterossauro voava no tempo dos dinossauros.','🦕|Anquilossauro|O anquilossauro tinha uma bola na ponta do rabo.'],
+  ['Ovos de dino','🥚|Ovo listrado|Este ovo tem listras.','🥚|Ovo de bolinhas|Este ovo tem bolinhas azuis.','🥚|Ovo de estrelas|Este ovo tem estrelas amarelas.','🥚|Ovo ondulado|Este ovo tem ondinhas verdes.','🥚|Ovo de coração|Este ovo tem corações.','🐣|Bebê dino|Crec, crec! O bebê saiu do ovo.'],
+  ['Vulcão','🌋|Vulcão|O vulcão solta lava bem quente.','🔥|Fogo|O fogo é quente. Não pode tocar!','☄️|Meteoro|O meteoro é uma pedra que vem do espaço.','⛰️|Montanha|A montanha é muito alta.','☁️|Nuvem|A nuvem é feita de gotinhas de água.','⚡|Raio|O raio brilha no céu e depois vem o trovão.'],
+  ['Caça aos fósseis','🦴|Osso|O osso de dinossauro virou pedra.','🐾|Pegada|A pegada mostra por onde o dinossauro passou.','🐚|Amonite|A amonite vivia no mar há muito tempo.','🔍|Lupa|A lupa faz tudo parecer maior.','🔨|Martelo|O martelo quebra a pedra com cuidado.','🖌️|Pincel|O pincel limpa a poeira do osso.'],
+  ['Comida de dino','🍃|Folhas|Muitos dinossauros comiam folhas.','🌿|Samambaia|A samambaia já existia no tempo dos dinossauros.','🍖|Carne|O tiranossauro comia carne.','🐟|Peixe|Alguns dinossauros comiam peixe.','🌲|Pinheiro|Os dinossauros altos alcançavam o topo da árvore.','🌰|Semente|A semente vira uma plantinha.']]},
+ {n:'Selva',ic:'🌴',ici:'Tucano',pi:'Leão',cor:VD,bg:'#4fae5b',fases:[
+  ['Bichos da selva','🐯|Tigre|O tigre tem listras pretas.','🐆|Leopardo|O leopardo tem pintas e corre muito.','🐵|Macaco|O macaco pula de galho em galho.','🐘|Elefante|O elefante usa a tromba para beber água.','🦍|Gorila|O gorila é muito forte e come folhas.','🐗|Javali|O javali tem focinho e pelos duros.'],
+  ['Aves','🐦|Tucano|O tucano tem um bico enorme e colorido.','🐦|Flamingo|O flamingo dorme em um pé só.','🦅|Águia|A águia enxerga muito longe.','🦆|Pato|O pato faz quá quá e sabe nadar.','🕊️|Pomba|A pomba branca é o símbolo da paz.','🦃|Peru|O peru faz glu glu glu.'],
+  ['Rio da selva','🐊|Jacaré|O jacaré tem uma boca bem grande.','🐍|Cobra|A cobra não tem pernas e faz sssss.','🦎|Lagarto|O lagarto gosta de tomar sol.','🐸|Sapo|O sapo nasce na água como girino.','🐢|Tartaruga|A tartaruga leva a casa nas costas.','🦐|Camarão|O camarão tem muitas patinhas.'],
+  ['Plantas','🌴|Palmeira|A palmeira tem folhas lá no alto.','🌺|Hibisco|O beija-flor adora o hibisco.','🍄|Cogumelo|Não pode comer cogumelo do mato!','🥥|Coco|O coco cai do coqueiro. Ploft!','🍌|Banana|A banana cresce em cachos.','🎋|Bambu|O panda come bambu.'],
+  ['Exploradores','⛺|Barraca|Na barraca a gente dorme no acampamento.','🎒|Mochila|A mochila leva tudo o que precisamos.','🔦|Lanterna|A lanterna ilumina o escuro.','🗺️|Mapa|Com o mapa ninguém se perde.','📷|Câmera|A câmera tira fotos dos bichos.','🧗|Escalador|O escalador sobe com corda e capacete.']]},
+ {n:'Jardim',ic:'🐞',ici:'Vasinho',pi:'Ninho',cor:RS,bg:'#86cd5e',fases:[
+  ['Insetos e bichinhos','🐞|Joaninha|A joaninha é vermelha com bolinhas pretas.','🦋|Borboleta|A borboleta já foi uma lagarta.','🐝|Abelha|A abelha faz o mel. Zum zum!','🐜|Formiga|A formiga trabalha junto com as amigas.','🐌|Caracol|O caracol anda bem devagarinho.','🕷️|Aranha|A aranha tem oito patas e faz teia.'],
+  ['Flores','🌻|Girassol|O girassol gosta muito de sol.','🌹|Rosa|A rosa é cheirosa e tem espinhos.','🌷|Tulipa|A tulipa parece um copinho.','🌼|Margarida|A margarida tem o miolo amarelo.','🌸|Cerejeira|A flor da cerejeira é cor-de-rosa.','💐|Buquê|O buquê é um montão de flores juntas.'],
+  ['Jardineiro','🚿|Regador|O regador dá água para as plantas.','🪣|Balde|O balde carrega terra e água.','🪴|Vasinho|No vasinho cresce uma flor.','✂️|Tesoura|A tesoura só usa com um adulto.','🌱|Broto|O broto é uma plantinha bebê.','👒|Chapéu|O chapéu protege do sol.'],
+  ['Passarinhos','🐦|Passarinho|O passarinho canta de manhã.','🐥|Pintinho|O pintinho faz piu piu.','🥚|Ninho|O ninho guarda os ovinhos.','🏠|Casinha de pássaro|O passarinho descansa na casinha.','🐛|Lagarta|A lagarta come folhas e vira borboleta.','🌳|Árvore|A árvore dá sombra e é casa dos pássaros.'],
+  ['Noite no jardim','🌙|Lua|A lua aparece no céu à noite.','⭐|Estrela|A estrela brilha lá longe.','✨|Vaga-lume|O vaga-lume acende uma luzinha.','🦉|Coruja|A coruja fica acordada à noite.','🦇|Morcego|O morcego dorme de cabeça para baixo.','🐭|Ratinho|O ratinho sai de noite para comer.']]},
+ {n:'Polo Norte',ic:'🧊',ici:'Urso-polar',pi:'Iglu',cor:GE,bg:'#8fbfe6',fases:[
+  ['Bichos do gelo','🐻|Urso-polar|O urso-polar tem pelo quentinho.','🐋|Foca|A foca escorrega no gelo e nada muito bem.','🐧|Pinguim|O pinguim mora do outro lado do mundo, no Polo Sul.','🐺|Lobo|O lobo uiva para a lua: auuu!','🐰|Coelho|O coelho branco se esconde na neve.','🦌|Rena|A rena tem chifres grandes.'],
+  ['Roupas de frio','🎩|Gorro|O gorro esquenta a cabeça.','🧣|Cachecol|O cachecol esquenta o pescoço.','🧤|Luva|A luva esquenta as mãos.','🧥|Casaco|O casaco esquenta o corpo todo.','🧦|Meia|A meia esquenta os pés.','👢|Bota|Com a bota o pé não molha.'],
+  ['Neve','⛄|Boneco de neve|O boneco de neve tem nariz de cenoura.','❄️|Floco de neve|O floco de neve tem seis pontas.','🏠|Iglu|O iglu é uma casa feita de neve.','🏔️|Montanha gelada|No topo da montanha tem neve.','⛸️|Patins|Com os patins a gente desliza no gelo.','🌌|Aurora boreal|A aurora pinta o céu de verde e roxo.'],
+  ['Comidas quentinhas','☕|Chocolate quente|Cuidado, o chocolate está quente!','🍲|Sopa|A sopa tem legumes e esquenta a barriga.','🍞|Pão|O pão sai quentinho do forno.','🍪|Biscoito|O biscoito faz croc croc.','🍯|Mel|O mel é doce e quem faz é a abelha.','🥛|Leite|O leite ajuda os ossos a ficarem fortes.'],
+  ['Viagem na neve','🛷|Trenó|O trenó desliza na neve.','🎿|Esqui|O esqui é para descer a montanha.','✈️|Avião|O avião voa acima das nuvens.','🚁|Helicóptero|O helicóptero voa e para no ar.','🚂|Trem|O trem faz piuí e anda nos trilhos.','🚜|Trator|O trator tira a neve do caminho.']]}
+];
+NOVOS.forEach((m,k)=>{
+ const w=5+k,todas=[];
+ m.fases=m.fases.map(([nome,...cs],j)=>{
+  TEMAS[`f${w*5+j}`]=cs.map(s=>{const [e,n,f]=s.split('|'),it={e,n,f,cor:m.cor};if(!todas.some(x=>x.n===n))todas.push(it);return it});
+  return nome;
+ });
+ TEMAS[`m${w}`]=todas;MUNDOS.push(Object.assign(m,{deco:[],premio:m.ic}));
+});
+const PARES=[2,3,3,4,5],PARES_H=[4,5,6,6,8],PARES_N=[3,4,4,5,6],N=MUNDOS.length*5,SEC=20,NOVO=25;
+const TEMPOS={4:70,9:65,14:60,19:70,24:150},VIDAS={3:6,8:5,13:5,18:6,23:8};
+/* mundos novos: 9 vidas para 5 pares e 100 s para 6 pares (memória média vence ~98% das fases de vidas) */
+for(let i=NOVO;i<N;i+=5){VIDAS[i+3]=9;TEMPOS[i+4]=100}
+const XS=[50,78,56,22,44],PASSO=130,BASE=110;
 const NUMIMG={1:'n_estrela',2:'n_Maçã',3:'n_peixe',4:'n_flor',5:'n_balao',6:'n_joaninha'};
 const COLS={2:2,3:3,4:4,5:5,6:4,8:4};
 const $=s=>document.querySelector(s);
@@ -365,9 +524,11 @@ const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}c
 const urlOk=u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u);
 const limpaCartas=a=>(Array.isArray(a)?a:[]).filter(c=>c&&urlOk(c.img)).slice(0,30).map(c=>({img:c.img,n:String(c.n||'Carta').slice(0,20),f:String(c.f||'').slice(0,90)}));
 let minhas=limpaCartas(ler('jm_cartas_v1',[]));
-let cfg=Object.assign({uso:'mistura',livre:false,senha:''},ler('jm_cfg_v1',{}));
+let cfg=Object.assign({uso:'mistura',livre:false,tudo:false,senha:''},ler('jm_cfg_v1',{}));
 const secreto=()=>prog[SEC-1]>0||cfg.livre;
-const estado=i=>prog[i]>0&&(i<SEC||secreto())?'feita':(i===0||(i===SEC?secreto():i>SEC?secreto()&&prog[i-1]>0:prog[i-1]>0))?'atual':'trava';
+/* a fase 20 abre o modo secreto e também o primeiro mundo novo, para os heróis não travarem o caminho */
+const aberta=i=>cfg.tudo&&(i<SEC||i>=NOVO)||i===0||(i===SEC?secreto():i>SEC&&i<NOVO?secreto()&&prog[i-1]>0:i===NOVO?prog[SEC-1]>0:prog[i-1]>0);
+const estado=i=>prog[i]>0&&(i<SEC||i>=NOVO||secreto())?'feita':aberta(i)?'atual':'trava';
 function cartasHerois(q){
  const h=embaralha(TEMAS.herois.slice()),m=embaralha(minhas.slice());
  if(cfg.uso==='herois'||!m.length)return h.slice(0,q);
@@ -393,47 +554,68 @@ function bip(f,d,tipo){
 }
 function embaralha(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-/* ---------- mapa ---------- */
+/* ---------- escolha do mundo ---------- */
+const soma=w=>prog.slice(w*5,w*5+5).reduce((a,b)=>a+b,0);
+const mundoAberto=w=>w===4?secreto():estado(w*5)!=='trava';
+const fundo=w=>IMG['bg'+w]?`url('${IMG['bg'+w].replace(/'/g,'%27')}')`:'none';
+let mundo=ler('jm_mundo',0);if(!(Number.isInteger(mundo)&&mundo>=0&&mundo<MUNDOS.length))mundo=0;
+/* continua no último mundo jogado; se ele acabou, vai para o próximo que tem fase por fazer */
+function mundoAgora(){
+ const falta=w=>mundoAberto(w)&&prog.slice(w*5,w*5+5).some(e=>!e);
+ for(let k=0;k<MUNDOS.length;k++){const w=(mundo+k)%MUNDOS.length;if(falta(w))return w}
+ return mundo;
+}
+function desenhaMundos(){
+ const sec=secreto(),ag=mundoAgora();
+ $('#mundos').innerHTML=MUNDOS.map((m,w)=>{
+  const ok=mundoAberto(w),oculto=w===4&&!ok,nome=oculto?'Modo Secreto':m.n;
+  const pe=ok?`⭐ ${soma(w)}/15`:w===4||w===5?'Termine a fase 20':`Termine a fase ${w*5}`;
+  return `<button class="mcard ${ok?'':'trava'} ${w===ag?'agora':''}" data-w="${w}" style="background-image:${fundo(w)},${m.bg.startsWith('#')?`linear-gradient(${m.bg},${m.bg})`:m.bg}" aria-label="${nome}, ${ok?soma(w)+' de 15 estrelas':'fechado. '+pe}"><span class="capa">${oculto?'❔':im(m.ici,'x')||m.ic}</span>${ok?'':'<span class="cad">🔒</span>'}<span class="pe">${nome}<small>${pe}</small></span>${w===ag?`<span class="aqui">${im('coruja','x')||'🦉'}</span>`:''}</button>`;
+ }).join('');
+ $('#tot').textContent=`⭐ ${prog.reduce((a,b,i)=>a+(sec||i<SEC||i>=NOVO?b:0),0)}/${(sec?N:N-5)*3}`;
+}
+function centraMundo(){const a=$('#mundos .agora');if(a)a.scrollIntoView({block:'center',behavior:'instant'});if(a&&mundoAgora()<2)window.scrollTo(0,0)}
+function abreMundo(w){mundo=w;gravar('jm_mundo',w);mostraView('mapa')}
+$('#mundos').addEventListener('click',e=>{
+ const b=e.target.closest('.mcard');if(!b)return;const w=+b.dataset.w;
+ if(!mundoAberto(w)){b.classList.remove('treme');void b.offsetWidth;b.classList.add('treme');bip(200,.2);falar(w===4?'Termine a fase 20 para abrir o modo secreto.':`Termine a fase ${w===5?20:w*5} para abrir este mundo.`);return}
+ abreMundo(w);falar(MUNDOS[w].n);
+});
+$('#irMundos').onclick=()=>mostraView('mundos');
+
+/* ---------- mapa de um mundo ---------- */
 const mapa=$('#mapa');
-const H=BASE+N*PASSO+5*GAP+40;
+const H=BASE+5*PASSO+100;
 mapa.style.height=H+'px';
-const yDe=i=>H-(BASE+i*PASSO+Math.floor(i/5)*GAP);
-const pts=Array.from({length:N},(_,i)=>({x:XS[i%5],y:yDe(i)}));
+const pts=XS.map((x,i)=>({x,y:H-(BASE+i*PASSO)}));
 function desenhaMapa(){
- const sec=secreto();let html='<svg id="trilha" aria-hidden="true"></svg>',total=0;
- MUNDOS.forEach((m,w)=>{
-  const B=k=>k===0?0:(H-yDe(k*5))-140;
-  const bot=B(w),alto=(w===MUNDOS.length-1?H:B(w+1))-bot;
-  html+=`<section class="mundo${w===4&&!sec?' fechado':''}" style="bottom:${bot}px;height:${alto}px;background:${IMG['bg'+w]?`url(${IMG['bg'+w]}) center/cover no-repeat,`.replace(/url\((.*)\) center/,"url('$1') center"):''}${m.bg}"><div class="nome" style="bottom:${w===0?18:36}px">${im(m.ici,"x")||m.ic} ${m.n}</div>${IMG['bg'+w]?'':m.deco.map((d,k)=>`<span class="deco" style="left:${[3,89,7,88,92][k]}%;bottom:${18+k*19}%">${d}</span>`).join('')}</section>`;
+ const m=MUNDOS[mundo],w=mundo;
+ $('#mapaTit').innerHTML=m.n;$('#mapaEst').textContent=`⭐ ${soma(w)}/15 · Escolha uma fase`;
+ let html='<svg id="trilha" aria-hidden="true"></svg>';
+ html+=`<section class="mundo" style="top:0;bottom:0;background:${IMG['bg'+w]?fundo(w)+' center/cover no-repeat,':''}${m.bg}"><div class="nome" style="bottom:18px">${im(m.ici,"x")||m.ic} ${m.n}</div></section>`;
+ pts.forEach((p,k)=>{
+  const i=w*5+k,st=prog[i],cls=estado(i),nf=m.fases?m.fases[k]:'';
+  html+=`<button class="fase ${cls}" data-i="${i}" style="left:${p.x}%;top:${p.y}px" aria-label="Fase ${i+1}${nf?', '+nf:''}${cls==='trava'?', fechada':''}${TEMPOS[i]?', com tempo':VIDAS[i]?', com vidas':''}">${cls==='trava'?'🔒':i+1}${TEMPOS[i]||VIDAS[i]?`<span class="rel">${TEMPOS[i]?'⏱️':'❤️'}</span>`:''}${nf?`<span class="nomeFase ${p.x>50?'esq':''}">${nf}</span>`:''}${st?`<span class="est">${'⭐'.repeat(st)}${'<i>⭐</i>'.repeat(3-st)}</span>`:''}${cls==='atual'?`<span class="coruja">${im('coruja','x')||'🦉'}</span>`:''}</button>`;
+  if(k===4)html+=`<div class="premio ${st?'':'trava'}" style="left:80%;top:${p.y-75}px" role="img" aria-label="Figurinha do mundo ${m.n}">${im(m.pi,"x")||m.premio}</div>`;
  });
- pts.forEach((p,i)=>{
-  if(i>=SEC&&!sec)return;
-  const st=prog[i];total+=st;
-  const cls=estado(i);
-  html+=`<button class="fase ${cls}" data-i="${i}" style="left:${p.x}%;top:${p.y}px" aria-label="Fase ${i+1}${cls==='trava'?', fechada':''}${TEMPOS[i]?', com tempo':VIDAS[i]?', com vidas':''}">${cls==='trava'?'🔒':i+1}${TEMPOS[i]||VIDAS[i]?`<span class="rel">${TEMPOS[i]?'⏱️':'❤️'}</span>`:''}${st?`<span class="est">${'⭐'.repeat(st)}${'<i>⭐</i>'.repeat(3-st)}</span>`:''}${cls==='atual'?`<span class="coruja">${im('coruja','x')||'🦉'}</span>`:''}</button>`;
-  if(i%5===4)html+=`<div class="premio ${prog[i]?'':'trava'}" style="left:${p.x>50?20:80}%;top:${p.y-55}px" aria-label="Figurinha do mundo ${MUNDOS[(i/5)|0].n}">${im(MUNDOS[(i/5)|0].pi,"x")||MUNDOS[(i/5)|0].premio}</div>`;
- });
- if(!sec)html+=`<button class="portal" style="top:${pts[SEC+1].y-90}px"><i>🔒</i><b>Modo Secreto</b><span>Termine a fase 20 para abrir!</span></button>`;
  mapa.innerHTML=html;
- $('#tot').textContent=`⭐ ${total}/${sec?75:60}`;
  desenhaTrilha();
 }
 function desenhaTrilha(){
  const svg=$('#trilha');if(!svg)return;
  const W=mapa.clientWidth;if(!W)return;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
- const P=pts.slice(0,secreto()?N:SEC).map(p=>[p.x/100*W,p.y]);
+ const P=pts.map(p=>[p.x/100*W,p.y]);
  let d=`M${P[0][0]} ${P[0][1]}`;
  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],my=(a[1]+b[1])/2;d+=` C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}`}
  svg.innerHTML=`<path d="${d}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="30" stroke-linecap="round" transform="translate(0,5)"/><path d="${d}" fill="none" stroke="#fff4d6" stroke-width="26" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e8b866" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>`;
 }
 const roMapa=new ResizeObserver(desenhaTrilha);roMapa.observe(mapa);
 function centraAtual(){
- const a=mapa.querySelector('.fase.atual')||[...mapa.querySelectorAll('.fase')].pop();
+ const a=mapa.querySelector('.fase.atual')||mapa.querySelector('.fase');
  if(a)window.scrollTo({top:a.offsetTop+mapa.offsetTop-window.innerHeight/2,behavior:'instant'});
 }
 mapa.addEventListener('click',e=>{
- const po=e.target.closest('.portal');if(po){po.classList.remove('treme');void po.offsetWidth;po.classList.add('treme');bip(200,.2);falar('Termine a fase 20 para abrir o modo secreto.');return}
  const b=e.target.closest('.fase');if(!b)return;
  const i=+b.dataset.i;
  if(estado(i)==='trava'){b.classList.remove('treme');void b.offsetWidth;b.classList.add('treme');bip(200,.2);falar('Essa fase ainda está fechada.');return}
@@ -447,19 +629,23 @@ tot.addEventListener('pointerdown',()=>{segura=setTimeout(()=>$('#zerar').classL
 ['pointerup','pointerleave','pointercancel'].forEach(x=>tot.addEventListener(x,()=>clearTimeout(segura)));
 tot.addEventListener('contextmenu',e=>e.preventDefault());
 $('#zerarNao').onclick=()=>$('#zerar').classList.remove('aberto');
-$('#zerarSim').onclick=()=>{prog=new Array(N).fill(0);salvar();$('#zerar').classList.remove('aberto');desenhaMapa();centraAtual()};
+$('#zerarSim').onclick=()=>{prog=new Array(N).fill(0);salvar();mundo=0;gravar('jm_mundo',0);$('#zerar').classList.remove('aberto');desenhaMundos();centraMundo()};
 
 /* ---------- jogo ---------- */
 let tema='animais',pares=3,abertas=[],trava=false,jogadas=0,achados=0,faseAtual=null,timers=[];
 function mostraView(v){
- $('#vMapa').hidden=v!=='mapa';$('#vAdm').hidden=v!=='adm';paraRelogio();$('#vJogo').hidden=v!=='jogo';
- if(v!=='mapa'&&!history.state?.jm)try{history.pushState({jm:1},'')}catch(e){}
- if(v==='mapa'){desenhaMapa();requestAnimationFrame(centraAtual);window.speechSynthesis?.cancel?.()}else window.scrollTo(0,0);
+ $('#vMundos').hidden=v!=='mundos';$('#vMapa').hidden=v!=='mapa';$('#vAdm').hidden=v!=='adm';paraRelogio();$('#vJogo').hidden=v!=='jogo';
+ if(v!=='mundos'&&!history.state?.jm)try{history.pushState({jm:1},'')}catch(e){}
+ if(v==='mapa'){desenhaMapa();requestAnimationFrame(centraAtual)}else if(v==='mundos'){desenhaMundos();requestAnimationFrame(centraMundo)}else window.scrollTo(0,0);
+ if(v==='mapa'||v==='mundos')window.speechSynthesis?.cancel?.();
 }
+/* do jogo volta para o mapa do mundo; do jogo livre, para a escolha dos mundos */
+const saiDoJogo=()=>mostraView(faseAtual===null?'mundos':'mapa');
 function abreFase(i){
- faseAtual=i;const m=MUNDOS[(i/5)|0];tema=m.tema;pares=(i>=SEC?PARES_H:PARES)[i%5];
- $('#opcoesLivre').hidden=true;$('#tituloJogo').textContent=`Fase ${i+1} · ${m.n}`;
- mostraView('jogo');novoJogo();falar(`Fase ${i+1}`+(TEMPOS[i]?'. Fase com tempo! Preste atenção.':VIDAS[i]?'. Fase das vidas! Cuidado para não errar muito.':''));
+ faseAtual=i;mundo=(i/5)|0;gravar('jm_mundo',mundo);
+ const m=MUNDOS[mundo],nf=m.fases?m.fases[i%5]:'';tema=m.tema||`f${i}`;pares=(i>=NOVO?PARES_N:i>=SEC?PARES_H:PARES)[i%5];
+ $('#opcoesLivre').hidden=true;$('#tituloJogo').textContent=`Fase ${i+1} · ${nf||m.n}`;
+ mostraView('jogo');novoJogo();falar(`Fase ${i+1}. ${nf}`+(TEMPOS[i]?'. Fase com tempo! Preste atenção.':VIDAS[i]?'. Fase das vidas! Cuidado para não errar muito.':''));
 }
 function abreLivre(){
  faseAtual=null;$('#opcoesLivre').hidden=false;$('#chipHerois').hidden=!secreto();
@@ -471,8 +657,10 @@ function frenteHTML(item,lado){
  if(item.img)return `<img class="im minha" src="${item.img}" alt="" draggable="false">`;
  if(tema==='cores')return `<div class="bola" style="background:${item.c}"></div>`;
  if(tema==='numeros'){if(lado===0)return `<div class="num">${item.k}</div>`;const ch=NUMIMG[item.k];if(!IMG[ch])return `<div class="e multi">${item.e.repeat(item.k)}</div>`;const w=item.k===1?'80%':item.k<=4?'44%':'31%';return `<div class="mult">${Array(item.k).fill(`<img src="${IMG[ch]}" alt="" style="width:${w}">`).join('')}</div>`}
- return IMG[item.n]?im(item.n):`<div class="e">${item.e}</div>`;
+ return cartaIcone(item);
 }
+/* sem desenho próprio: emoji dentro da mesma moldura dos desenhos */
+const cartaIcone=it=>im(it.n)||`<svg class="im" viewBox="0 0 220 220" aria-hidden="true">${moldura(it.cor||AZ,`<text x="110" y="113" font-size="104" text-anchor="middle" dominant-baseline="central">${it.e}</text>`)}</svg>`;
 function placar(){$('#placar').textContent=`Jogadas: ${jogadas} · Pares: ${achados}/${pares}`}
 const deitada=matchMedia('(min-width:900px) and (orientation:landscape)');
 const COLS_TV={2:4,3:6,4:4,5:5,6:6,8:8};
@@ -498,7 +686,7 @@ function ligaRelogio(){
 /* grava na hora do último par, mesmo que a criança saia antes da festa */
 function registra(){
  paraRelogio();
- const h=tema==='herois';
+ const h=tema==='herois'||faseAtual>=NOVO;
  let est=jogadas<=(h?pares*2:pares+2)?3:jogadas<=(h?pares*3:pares*2)?2:1;if(passou)est=Math.min(est,2);
  let ganhou=false,abriu=false;
  if(faseAtual!==null){
@@ -535,7 +723,7 @@ function mostra(ico,tit,txt,anima){
  $('#aIco').innerHTML=ico;$('#aTit').textContent=tit;$('#aTxt').textContent=txt;
  const a=$('#aprenda');a.classList.remove('novo');if(anima){void a.offsetWidth;a.classList.add('novo')}
 }
-function icone(it){if(it.img)return `<img src="${it.img}" alt="" style="border-radius:12px;object-fit:contain">`;return tema==='cores'?`<span style="display:inline-block;width:44px;height:44px;border-radius:50%;background:${it.c}"></span>`:tema==='numeros'?`<b style="font-size:44px;color:var(--back1)">${it.k}</b>`:(im(it.n)||it.e)}
+function icone(it){if(it.img)return `<img src="${it.img}" alt="" style="border-radius:12px;object-fit:contain">`;return tema==='cores'?`<span style="display:inline-block;width:44px;height:44px;border-radius:50%;background:${it.c}"></span>`:tema==='numeros'?`<b style="font-size:44px;color:var(--back1)">${it.k}</b>`:cartaIcone(it)}
 function virar(el,c){
  if(trava||el.classList.contains('vira')||el.classList.contains('ok'))return;
  el.classList.add('vira');el.setAttribute('aria-label',c.it.n);bip(520,.12,'triangle');
@@ -566,7 +754,7 @@ function fim(){
  $('#figBox').hidden=!ganhou;
  const tudo=faseAtual===N-1;$('#figBox').hidden=!(ganhou||tudo);
  if(ganhou||tudo){const m=MUNDOS[(faseAtual/5)|0];$('#figura').innerHTML=im(ganhou?m.pi:'trofeu','x')||m.premio;$('#figBox').querySelector('p').textContent=tudo?'Você terminou todas as fases!':'Você ganhou uma figurinha!'}
- $('#proxima').hidden=faseAtual===null||faseAtual>=N-1;$('#proxima').textContent=abriu?'Modo Secreto ⚡':'Próxima fase ▶';
+ $('#proxima').hidden=faseAtual===null||faseAtual>=N-1||estado(faseAtual+1)==='trava';$('#proxima').textContent=abriu?'Modo Secreto ⚡':'Próxima fase ▶';
  $('#paraMapa').hidden=faseAtual===null;
  $('#fim').classList.add('aberto');if(teclas)focaPadrao();
  falar(abriu?'Parabéns! Você liberou o modo secreto!':tudo?'Parabéns! Você terminou todas as fases!':ganhou?'Parabéns! Você ganhou uma figurinha!':faseAtual===N-1?'Parabéns! Você terminou todas as fases!':'Parabéns! Você conseguiu!');
@@ -582,11 +770,11 @@ document.querySelectorAll('#temas .chip').forEach(b=>b.onclick=()=>{
  falar(b.textContent.replace(/[^\p{L} ]/gu,'').trim())});
 document.querySelectorAll('#niveis .chip').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#niveis .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');pares=+b.dataset.pares;novoJogo()});
-$('#perdeuDenovo').onclick=novoJogo;$('#perdeuMapa').onclick=()=>{$('#perdeu').classList.remove('aberto');mostraView('mapa')};
+$('#perdeuDenovo').onclick=novoJogo;$('#perdeuMapa').onclick=()=>{$('#perdeu').classList.remove('aberto');saiDoJogo()};
 $('#novo').onclick=novoJogo;$('#denovo').onclick=novoJogo;
 $('#proxima').onclick=()=>{$('#fim').classList.remove('aberto');abreFase(faseAtual+1)};
-$('#paraMapa').onclick=()=>{$('#fim').classList.remove('aberto');timers.forEach(clearTimeout);mostraView('mapa')};
-$('#voltar').onclick=()=>{timers.forEach(clearTimeout);$('#fim').classList.remove('aberto');mostraView('mapa')};
+$('#paraMapa').onclick=()=>{$('#fim').classList.remove('aberto');timers.forEach(clearTimeout);saiDoJogo()};
+$('#voltar').onclick=()=>{timers.forEach(clearTimeout);$('#fim').classList.remove('aberto');saiDoJogo()};
 $('#btnLivre').onclick=abreLivre;
 $('#som').onclick=()=>{vozOn=!vozOn;gravar('jm_voz',vozOn);$('#som').textContent=vozOn?'🔊':'🔇';if(!vozOn&&'speechSynthesis' in window)speechSynthesis.cancel();else falar('Voz ligada')};
 $('#som').textContent=vozOn?'🔊':'🔇';
@@ -636,8 +824,10 @@ function desenhaAdm(){
  $('#admDica').textContent=cfg.uso==='minhas'&&minhas.length<8?`A maior fase usa 8 cartas e você tem ${minhas.length}. Os heróis completam o que faltar.`:'';
  const g=prog[SEC-1]>0;
  $('#admLibTxt').textContent=g?'Já liberado: a fase 20 foi vencida.':cfg.livre?'Aberto por você, sem precisar da fase 20.':'Fechado até a criança vencer a fase 20. Você pode abrir antes para testar.';
+ $('#admTudoTxt').textContent=cfg.tudo?'Todas as fases estão abertas para testar. O modo secreto tem o seu próprio botão.':'As fases abrem uma por uma. Você pode abrir todas para testar.';$('#admTudo').textContent=cfg.tudo?'🔒 Voltar ao normal':'🔓 Abrir todas as fases';
  $('#admLib').hidden=g;$('#admLib').textContent=cfg.livre?'🔒 Fechar de novo':'🔓 Abrir agora';
 }
+$('#admTudo').onclick=()=>{cfg.tudo=!cfg.tudo;gravar('jm_cfg_v1',cfg);desenhaAdm()};
 $('#apagarNao').onclick=()=>$('#apagar').classList.remove('aberto');
 $('#admLib').onclick=()=>{cfg.livre=!cfg.livre;gravar('jm_cfg_v1',cfg);desenhaAdm()};
 async function encolhe(arq){
@@ -673,34 +863,33 @@ $('#admImpArq').onchange=async e=>{
 };
 $('#admVoltar').onclick=()=>{
  if(voltaCheia&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
- voltaCheia=false;mostraView('mapa');
+ voltaCheia=false;mostraView('mundos');
 };
 
 /* ---------- controle da TV: setas, OK e Voltar ---------- */
 let teclas=false,ultimaFase=null;
-const vista=()=>!$('#vMapa').hidden?'mapa':!$('#vAdm').hidden?'adm':'jogo';
-const camada=()=>document.querySelector('.modal.aberto')||$({mapa:'#vMapa',adm:'#vAdm',jogo:'#vJogo'}[vista()]);
+const vista=()=>!$('#vMundos').hidden?'mundos':!$('#vMapa').hidden?'mapa':!$('#vAdm').hidden?'adm':'jogo';
+const camada=()=>document.querySelector('.modal.aberto')||$({mundos:'#vMundos',mapa:'#vMapa',adm:'#vAdm',jogo:'#vJogo'}[vista()]);
 const visivel=e=>e.type!=='file'&&!e.disabled&&e.getClientRects().length>0;
 const focaveis=c=>[...c.querySelectorAll('button,input')].filter(visivel);
 function foca(e){
  if(!e)return;e.focus({preventScroll:true});
  if(e.matches('.fase'))ultimaFase=e.dataset.i;
- if(!e.closest('.topo,.modal,.adm,.livre'))e.scrollIntoView({block:'center'});
+ if(!e.closest('.topo,.modal'))e.scrollIntoView({block:'center'});
 }
 const faseAlvo=()=>(ultimaFase!==null&&mapa.querySelector(`.fase[data-i="${ultimaFase}"]`))||mapa.querySelector('.fase.atual')||[...mapa.querySelectorAll('.fase')].pop();
 function focaPadrao(){
  const c=camada();
  if(c.matches('.modal'))foca(focaveis(c).find(e=>e.matches('.go,.campo'))||focaveis(c).pop());
+ else if(vista()==='mundos')foca($('#mundos .agora')||$('#mundos .mcard'));
  else if(vista()==='mapa'){ultimaFase=null;foca(faseAlvo())}
  else foca(vista()==='jogo'?$('#board .card'):$('#admAdd'));
 }
 function andaMapa(a,d){
- const fs=[...mapa.querySelectorAll('.fase')],po=mapa.querySelector('.portal');if(po)fs.push(po);
- const i=fs.indexOf(a),x=$('.topo .fechar'),livre=$('#btnLivre'),adm=$('#btnAdm');
- if(i>=0)return d==='c'?fs[i+1]||(visivel(x)?x:a):d==='b'?fs[i-1]||livre:d==='e'?adm:livre;
- if(a===livre)return d==='c'&&visivel(x)?x:d==='e'||d==='c'?faseAlvo():a;
- if(a===adm)return d==='d'||d==='c'?faseAlvo():a;
- return d==='b'||d==='e'?faseAlvo():a;
+ const fs=[...mapa.querySelectorAll('.fase')],i=fs.indexOf(a),x=$('#vMapa .fechar'),ir=$('#irMundos');
+ if(i>=0)return d==='c'?fs[i+1]||ir:d==='b'?fs[i-1]||a:d==='e'?ir:a;
+ if(d==='d'&&a===ir&&visivel(x))return x;
+ return d==='e'&&a===x?ir:d==='b'?faseAlvo():a;
 }
 function anda(a,d,c){
  const r=a.getBoundingClientRect(),ax=r.left+r.width/2,ay=r.top+r.height/2,h=d==='e'||d==='d',s=d==='e'||d==='c'?-1:1;
@@ -717,8 +906,8 @@ function anda(a,d,c){
 function volta(){
  const m=document.querySelector('.modal.aberto');
  if(m){(m.id==='fim'?(faseAtual===null?$('#denovo'):$('#paraMapa')):m.querySelector('#senhaNao,#apagarNao,#zerarNao,#perdeuMapa')).click();return true}
- if(vista()==='mapa')return false;
- $(vista()==='adm'?'#admVoltar':'#voltar').click();return true;
+ const v=vista();if(v==='mundos')return false;
+ $(v==='adm'?'#admVoltar':v==='mapa'?'#irMundos':'#voltar').click();return true;
 }
 const DIR={ArrowUp:'c',ArrowDown:'b',ArrowLeft:'e',ArrowRight:'d',38:'c',40:'b',37:'e',39:'d'};
 document.addEventListener('keydown',e=>{
@@ -738,9 +927,9 @@ document.addEventListener('keydown',e=>{
 });
 function confereFoco(){const a=document.activeElement;if(teclas&&(!a||a===document.body||!camada().contains(a)||!visivel(a)))focaPadrao()}
 document.addEventListener('pointerdown',()=>{teclas=false;document.body.classList.remove('teclas')});
-/* Voltar do navegador (TV e celular) leva ao mapa em vez de sair do jogo */
-window.addEventListener('popstate',()=>{if(vista()!=='mapa'||document.querySelector('.modal.aberto')){document.querySelectorAll('.modal.aberto').forEach(m=>m.classList.remove('aberto'));timers.forEach(clearTimeout);mostraView('mapa');confereFoco()}});
-mostraView('mapa');
+/* Voltar do navegador (TV e celular): jogo → mapa → mundos, em vez de sair */
+window.addEventListener('popstate',()=>{const v=vista();if(v!=='mundos'||document.querySelector('.modal.aberto')){document.querySelectorAll('.modal.aberto').forEach(m=>m.classList.remove('aberto'));timers.forEach(clearTimeout);if(v==='jogo')saiDoJogo();else mostraView('mundos');confereFoco()}});
+mostraView('mundos');
 
 /* ---------- tela cheia ----------
    Instalado: o manifest já abre em tela cheia.
