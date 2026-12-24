@@ -167,6 +167,20 @@ button{font-family:inherit}
 .confete{position:fixed;top:-40px;font-size:28px;pointer-events:none;z-index:11;animation:cai linear forwards}
 @keyframes cai{to{transform:translateY(110vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.fase.atual,.coruja,.card.ok .frente{animation:none}.in{transition:none}}
+/* ===== PAUSA DA CALMA ===== */
+#calma{background:rgba(24,20,70,.82)}
+.ar{position:relative;width:210px;height:210px;margin:6px auto 2px;display:flex;align-items:center;justify-content:center}
+.ar::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px dashed var(--line)}
+.ar .bolha{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#bdeaff,#6fb8ff);transform:scale(.5);transition:transform 3s ease-in-out}
+.ar.cheio .bolha{transform:scale(1)}
+.ar .quem{position:relative;width:92px;height:92px;font-size:76px;line-height:92px}
+.ar .quem img{width:100%;height:100%;display:block}
+#calmaTxt{margin:6px 0;color:var(--soft);font-size:18px;min-height:52px}
+.sopros{display:flex;gap:10px;justify-content:center;font-size:26px}
+.sopros i{font-style:normal;opacity:.25;filter:grayscale(1)}.sopros i.ok{opacity:1;filter:none}
+.card.luz .frente{border-color:#ffd23f;box-shadow:0 0 0 5px #ffd23f}
+@media(max-height:480px){.ar{width:130px;height:130px}.ar .quem{width:60px;height:60px;font-size:50px;line-height:60px}#calmaTxt{min-height:0}#calma .box{padding:10px 16px;max-width:520px}}
+@media(prefers-reduced-motion:reduce){.ar .bolha{transform:scale(1);opacity:.35;transition:opacity 3s}.ar.cheio .bolha{opacity:1}}
 /* ===== TV E CONTROLE ===== */
 body.teclas :focus{outline:6px solid #ffd23f;outline-offset:3px;box-shadow:0 0 0 13px #1b1035}
 body.teclas .card:focus{border-radius:20px;z-index:2;transform:scale(1.05)}
@@ -303,7 +317,15 @@ body.teclas #mapa .fase:focus{z-index:4}
 
 <div class="modal" id="perdeu" role="dialog" aria-modal="true">
 <div class="box"><div class="estrelas">💛</div><h2>Quase!</h2><p id="perdeuTxt" style="margin:6px 0;color:var(--soft);font-size:18px"></p>
-<div class="btns"><button class="go" id="perdeuDenovo">Tentar de novo 🔄</button><button id="perdeuMapa">Mapa 🗺️</button></div></div>
+<div class="btns"><button class="go" id="perdeuDenovo">Tentar de novo 🔄</button><button id="perdeuCalma">Respirar e ganhar uma dica 🦉</button><button id="perdeuMapa">Mapa 🗺️</button></div></div>
+</div>
+
+<div class="modal" id="calma" role="dialog" aria-modal="true" aria-labelledby="calmaTit">
+<div class="box"><h2 id="calmaTit"></h2>
+<div class="ar" id="ar"><div class="bolha"></div><div class="quem" id="calmaQuem">🦉</div></div>
+<div class="sopros" id="sopros" aria-hidden="true"><i>🌸</i><i>🌸</i><i>🌸</i></div>
+<p id="calmaTxt" aria-live="polite"></p>
+<div class="btns"><button id="calmaPular">Já me acalmei ▶</button><button class="go" id="calmaDica">Quero uma dica 💡</button><button id="calmaNao">Continuar sem dica</button></div></div>
 </div>
 
 <div class="modal" id="zerar" role="dialog" aria-modal="true">
@@ -808,7 +830,55 @@ function perdeu(){
 }
 function ligaRelogio(){
  paraRelogio();passou=false;tempo=TEMPOS[faseAtual]||0;vidas=VIDAS[faseAtual]||0;if(vidas&&quedas[faseAtual]>=2)vidas+=2;$('#relogio').classList.remove('pouco');mostraRelogio();if(vidas)mostraVidas();
- if(tempo)tique=setInterval(()=>{if(document.hidden)return;tempo--;mostraRelogio();if(tempo<=10){$('#relogio').classList.add('pouco');if(tempo>0)bip(740,.08,'triangle')}if(tempo<=0){paraRelogio();passou=true;$('#relogio').textContent='⏱️ 0:00';mostra('⏱️','O tempo acabou!','Continue jogando: ainda dá para ganhar 2 estrelas.',true);falar('O tempo acabou, mas continue jogando!')}},1000);
+ if(tempo)tique=setInterval(()=>{if(document.hidden||emPausa())return;tempo--;mostraRelogio();if(tempo<=10){$('#relogio').classList.add('pouco');if(tempo>0)bip(740,.08,'triangle')}if(tempo<=0){paraRelogio();passou=true;$('#relogio').textContent='⏱️ 0:00';mostra('⏱️','O tempo acabou!','Continue jogando: ainda dá para ganhar 2 estrelas.',true);falar('O tempo acabou, mas continue jogando!')}},1000);
+}
+/* ---------- pausa da calma ----------
+   Muitos erros seguidos: a coruja convida a respirar e oferece uma dica. O relógio para e nada é descontado. */
+const SOPROS=3,PAUSAS_MAX=2;
+let errosSeguidos=0,pausas=0,calmaRecomeca=false;
+const limiteErros=()=>Math.max(4,pares);
+const emPausa=()=>!!document.querySelector('#calma.aberto,.card.luz');
+const calmaTimer=(f,ms)=>timers.push(setTimeout(f,ms));
+function calmaPasso(tit,txt,fala){$('#calmaTit').textContent=tit;$('#calmaTxt').textContent=txt;falar(fala||tit+' '+txt)}
+function abreCalma(recomeca){
+ timers.forEach(clearTimeout);timers=[];
+ trava=true;errosSeguidos=0;pausas++;calmaRecomeca=recomeca;
+ $('#perdeu').classList.remove('aberto');$('#ar').classList.remove('cheio');
+ document.querySelectorAll('#sopros i').forEach(e=>e.classList.remove('ok'));
+ $('#calmaPular').hidden=false;$('#calmaDica').hidden=$('#calmaNao').hidden=true;
+ $('#calma').classList.add('aberto');if(teclas)focaPadrao();
+ calmaPasso('Tudo bem errar!','Vamos respirar com a coruja?');
+ calmaTimer(()=>respira(0),3500);
+}
+function respira(n){
+ if(n===SOPROS)return ofereceDica();
+ $('#ar').classList.add('cheio');calmaPasso('Puxe o ar','Cheire a flor bem devagar. 🌸','Puxe o ar. Cheire a flor.');
+ calmaTimer(()=>{$('#ar').classList.remove('cheio');calmaPasso('Solte o ar','Assopre a velinha bem devagar. 🕯️','Solte o ar. Assopre a velinha.')},3300);
+ calmaTimer(()=>{$('#sopros').children[n].classList.add('ok');respira(n+1)},6800);
+}
+function ofereceDica(){
+ timers.forEach(clearTimeout);timers=[];
+ $('#ar').classList.remove('cheio');$('#calmaPular').hidden=true;$('#calmaDica').hidden=$('#calmaNao').hidden=false;
+ calmaPasso('Muito bem!','Quer uma dica da coruja?');if(teclas)focaPadrao();
+}
+function fechaCalma(comDica){
+ timers.forEach(clearTimeout);timers=[];
+ window.speechSynthesis?.cancel?.();
+ $('#calma').classList.remove('aberto');
+ if(calmaRecomeca)novoJogo();
+ if(comDica)mostraDica();
+ else{trava=false;if(!calmaRecomeca)mostra(im('coruja','x')||'🦉','Vamos continuar!','Você consegue. Tente com calma.',true)}
+ if(teclas)focaPadrao();
+}
+/* mostra um par por um instante; prefere um par que a criança já viu, para ajudar a lembrar */
+function mostraDica(){
+ trava=true;
+ const cs=[...$('#board').children].filter(e=>!e.classList.contains('ok')),duplas=cs.flatMap(a=>cs.filter(b=>b!==a&&b.carta.i===a.carta.i&&a.carta.lado===0).map(b=>[a,b]));
+ const vistas=duplas.filter(d=>d.every(e=>e.vista)),d=embaralha(vistas.length?vistas:duplas)[0];
+ if(!d){trava=false;return}
+ d.forEach(e=>e.classList.add('vira','luz'));
+ const n=d[0].carta.it.n;mostra('💡','Olhe bem!',`Guarde onde está o par: ${n}.`,true);falar(`Olhe bem onde está o par: ${n}.`);
+ calmaTimer(()=>{d.forEach(e=>e.classList.remove('vira','luz'));trava=false;mostra(im('coruja','x')||'🦉','Agora é com você!','Ache o par que a coruja mostrou.',true)},3000);
 }
 /* grava na hora do último par, mesmo que a criança saia antes da festa */
 function registra(){
@@ -825,7 +895,7 @@ function registra(){
 function novoJogo(){
  timers.forEach(clearTimeout);timers=[];
  abertas=[];trava=false;jogadas=0;achados=0;placar();$('#perdeu').classList.remove('aberto');
- $('#fim').classList.remove('aberto');
+ $('#fim').classList.remove('aberto');$('#calma').classList.remove('aberto');errosSeguidos=0;pausas=0;
  ligaRelogio();
  const lista=tema==='herois'?cartasHerois(pares):tema==='numeros'
    ?embaralha(TEMAS.numeros.slice(0,Math.max(pares,3))).slice(0,pares)
@@ -836,7 +906,7 @@ function novoJogo(){
  deck.forEach(c=>{
   const el=document.createElement('button');el.className='card';el.setAttribute('aria-label','Carta virada');
   el.innerHTML=`<div class="in"><div class="face costas"></div><div class="face frente">${frenteHTML(c.it,c.lado)}</div></div>`;
-  el.onclick=()=>virar(el,c);b.appendChild(el);
+  el.carta=c;el.onclick=()=>virar(el,c);b.appendChild(el);
  });
  if(faseAtual!==null&&faseAtual%5<2){
   trava=true;const cs=[...b.children];
@@ -853,13 +923,14 @@ function mostra(ico,tit,txt,anima){
 function icone(it){if(it.img)return `<img src="${it.img}" alt="" style="border-radius:12px;object-fit:contain">`;return tema==='cores'?`<span style="display:inline-block;width:44px;height:44px;border-radius:50%;background:${it.c}"></span>`:tema==='numeros'?`<b style="font-size:44px;color:var(--back1)">${it.k}</b>`:cartaIcone(it)}
 function virar(el,c){
  if(trava||el.classList.contains('vira')||el.classList.contains('ok'))return;
- const nc=nomeCarta(c);el.classList.add('vira');el.setAttribute('aria-label',nc);if(c.it.tom)bip(c.it.tom,.7,'triangle');else bip(520,.12,'triangle');
+ const nc=nomeCarta(c);el.classList.add('vira');el.vista=true;el.setAttribute('aria-label',nc);if(c.it.tom)bip(c.it.tom,.7,'triangle');else bip(520,.12,'triangle');
  falar(nc);
  abertas.push({el,c});
  if(abertas.length<2)return;
  jogadas++;placar();trava=true;
  const [a,b]=abertas;
  if(a.c.i===b.c.i){
+  errosSeguidos=0;
   if(achados+1===pares)registra();
   timers.push(setTimeout(()=>{
    a.el.classList.add('ok');b.el.classList.add('ok');achados++;placar();
@@ -869,9 +940,9 @@ function virar(el,c){
    if(achados===pares)timers.push(setTimeout(fim,1600));
   },350));
  }else{
-  const acabou=vidas>0&&--vidas===0;if(VIDAS[faseAtual])mostraVidas();
+  errosSeguidos++;const acabou=vidas>0&&--vidas===0;if(VIDAS[faseAtual])mostraVidas();
   timers.push(setTimeout(()=>{bip(220,.2,'sine');a.el.classList.remove('vira');b.el.classList.remove('vira');
-   a.el.setAttribute('aria-label','Carta virada');b.el.setAttribute('aria-label','Carta virada');abertas=[];if(acabou)perdeu();else trava=false},1200));
+   a.el.setAttribute('aria-label','Carta virada');b.el.setAttribute('aria-label','Carta virada');abertas=[];if(acabou)perdeu();else if(errosSeguidos>=limiteErros()&&pausas<PAUSAS_MAX)abreCalma(false);else trava=false},1200));
  }
 }
 function fim(){
@@ -898,6 +969,7 @@ document.querySelectorAll('#temas .chip').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('#niveis .chip').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#niveis .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');pares=+b.dataset.pares;novoJogo()});
 $('#perdeuDenovo').onclick=novoJogo;$('#perdeuMapa').onclick=()=>{$('#perdeu').classList.remove('aberto');saiDoJogo()};
+$('#perdeuCalma').onclick=()=>abreCalma(true);$('#calmaPular').onclick=ofereceDica;$('#calmaDica').onclick=()=>fechaCalma(true);$('#calmaNao').onclick=()=>fechaCalma(false);
 $('#novo').onclick=novoJogo;$('#denovo').onclick=novoJogo;
 $('#proxima').onclick=()=>{$('#fim').classList.remove('aberto');abreFase(faseAtual+1)};
 $('#paraMapa').onclick=()=>{$('#fim').classList.remove('aberto');timers.forEach(clearTimeout);saiDoJogo()};
@@ -907,7 +979,7 @@ $('#som').onclick=()=>{vozOn=!vozOn;gravar('jm_voz',vozOn);$('#som').textContent
 $('#som').textContent=vozOn?'🔊':'🔇';
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 document.querySelectorAll('[data-im]').forEach(e=>{const h=im(e.dataset.im,'x');if(h)e.innerHTML=h});
-document.getElementById('aIco').innerHTML=im('coruja','x')||'🦉';
+document.getElementById('aIco').innerHTML=$('#calmaQuem').innerHTML=im('coruja','x')||'🦉';
 
 /* ---------- modo ADM ---------- */
 let trocando=false,voltaCheia=false;
@@ -1032,7 +1104,7 @@ function anda(a,d,c){
 }
 function volta(){
  const m=document.querySelector('.modal.aberto');
- if(m){(m.id==='fim'?(faseAtual===null?$('#denovo'):$('#paraMapa')):m.querySelector('#senhaNao,#apagarNao,#zerarNao,#perdeuMapa')).click();return true}
+ if(m){(m.id==='fim'?(faseAtual===null?$('#denovo'):$('#paraMapa')):m.querySelector('#senhaNao,#apagarNao,#zerarNao,#perdeuMapa,#calmaNao')).click();return true}
  const v=vista();if(v==='mundos')return false;
  $(v==='adm'?'#admVoltar':v==='mapa'?'#irMundos':'#voltar').click();return true;
 }
