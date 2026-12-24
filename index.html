@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Memória">
 <meta name="theme-color" content="#1b2a5e">
-<meta name="claude:search" content="Jogo da memória para crianças pequenas com mapa de fases. Um caminho em zigue-zague sobe por quatro mundos coloridos (fazenda, pomar, arco-íris e céu dos números), com 50 fases em 10 mundos, estrelas e figurinhas de prêmio. Em cada fase a criança vira cartas para achar pares, ouve o nome das cartas e aprende uma curiosidade. Tem também um modo de jogo livre.">
+<meta name="claude:search" content="Jogo da memória para crianças pequenas com mapa de fases. Um caminho em zigue-zague sobe por quatro mundos coloridos (fazenda, pomar, arco-íris e céu dos números), com 75 fases em 15 mundos, estrelas e figurinhas de prêmio. Em cada fase a criança vira cartas para achar pares, ouve o nome das cartas e aprende uma curiosidade. Tem também um modo de jogo livre.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff7e8;--panel:#ffffff;--ink:#3b2a1a;--soft:#7a6450;--back1:#7c5cff;--back2:#ff6fa5;--ok:#2fbf71;--line:#f0dcc0;--chip:#fff0d6}
@@ -149,6 +149,10 @@ button{font-family:inherit}
 @keyframes brilha{0%{transform:scale(.95)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
 .dica{max-width:560px;margin:12px auto 24px;color:var(--soft);font-size:14px;text-align:center}
 
+.frente .pal{font-size:min(4.2vw,17px);font-weight:700;line-height:1;margin-top:-2px;white-space:nowrap}.frente .pal b{font-size:1.35em}.frente .pal.lg{letter-spacing:-.04em;transform:scale(.8)}
+.frente .pal{color:var(--ink)}.board.c5 .frente .pal{font-size:min(3vw,15px)}
+#temas{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;justify-content:safe center;overflow-x:auto;padding:12px}
+
 /* ===== JANELAS ===== */
 .modal{position:fixed;inset:0;background:rgba(20,10,40,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal.aberto{display:flex}
@@ -173,6 +177,7 @@ body.teclas #mapa .fase:focus{z-index:4}
  #vJogo:not(.livreOn) .wrap,.aprenda{max-width:760px}
  .livreOn .board{max-width:min(94vw,calc((100vh - 425px)/var(--l,1)*.75*var(--c,4)),calc(250px*var(--c,4)))}
  .livreOn .wrap{max-width:1240px}
+ .frente .pal,.board.c5 .frente .pal{font-size:24px}
  .frente .e{font-size:72px}.frente .num{font-size:min(10vw,110px)}
 }
 @supports not (aspect-ratio:1){.card::before{content:"";display:block;padding-top:133.3%}.frente .bola::before{content:"";display:block;padding-top:100%}}
@@ -242,6 +247,11 @@ body.teclas #mapa .fase:focus{z-index:4}
 <button class="chip" data-tema="m7"><span class="big" data-im="Tucano">🌴</span>Selva</button>
 <button class="chip" data-tema="m8"><span class="big" data-im="Vasinho">🐞</span>Jardim</button>
 <button class="chip" data-tema="m9"><span class="big" data-im="Urso-polar">🧊</span>Gelo</button>
+<button class="chip" data-tema="m10"><span class="big" data-im="Letra A">🔤</span>Letras</button>
+<button class="chip" data-tema="m11"><span class="big" data-im="Triângulo">🔺</span>Formas</button>
+<button class="chip" data-tema="m12"><span class="big" data-im="Tambor">🎵</span>Música</button>
+<button class="chip" data-tema="m13"><span class="big" data-im="Bombeiro">🚒</span>Profissões</button>
+<button class="chip" data-tema="m14"><span class="big" data-im="Ursinho">🏠</span>Casa</button>
 </div>
 <div class="row" id="niveis">
 <button class="chip on" data-pares="3">⭐ Fácil</button>
@@ -399,6 +409,83 @@ Object.assign(IMG,{
  bg8:cena('#aee4ff','#d8f5c8','#8fd66b',`<circle cx="80" cy="90" r="42" fill="#ffe36b"/>`+nv(340,100,1.1,'#fff','.95')+nv(170,210,.7,'#fff','.8')+ff('M0 330Q130 260 260 330T480 300V860H0Z','#a5df7a')+ff('M0 540Q150 480 290 545T480 520V860H0Z','#86cd5e')+Array.from({length:9},(_,i)=>`<path d="M${i*58-4} 420V346L${i*58+16} 326L${i*58+36} 346V420Z" fill="#fff" opacity=".85"/>`).join('')+`<rect y="372" width="480" height="13" fill="#fff" opacity=".85"/>`+flor(40,560,1,'#ff7fb0')+flor(440,570,1.1,'#a77bf0')+flor(426,300,.7,'#ff9f43')+ff('M0 750Q150 700 290 760T480 730V860H0Z','#6bb948')+flor(52,740,1.2,'#ff6b6b')+flor(400,756,1.1,'#ffffff')+flor(452,740,1,'#ff7fb0')),
  bg9:cena('#1f2d6b','#4a7fc4','#bfe6fa',[[50,60],[130,120],[420,70],[360,190],[60,250],[250,50],[440,260]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.500" fill="#fff"/>`).join('')+`<g fill="none" stroke-linecap="round" opacity=".6"><path d="M-20 200Q110 90 240 160T500 110" stroke="#4be3a0" stroke-width="42"/><path d="M-20 250Q120 150 250 210T500 170" stroke="#a08af0" stroke-width="22"/></g>`+ff('M0 460L110 300L200 420L320 270L480 470V860H0Z','#8fbfe6')+ff('M110 300L76 350L104 344L122 356L146 348ZM320 270L276 326L312 318L336 332L366 326Z','#fff')+ff('M0 480Q140 420 270 490T480 460V860H0Z','#e4f5fd')+pinho(48,520,.9)+pinho(436,500,1)+ff('M0 670Q150 610 290 680T480 650V860H0Z','#f6fcff')+pinho(440,720,1.1)+pinho(40,730,.8)+ff('M0 800Q160 760 480 806V860H0Z','#d5edf9'))
 });
+/* ---------- desenhos do pacote 2 ---------- */
+const RX='#8e5bd9',TQ='#17a398',AM='#ffb200',VM='#e5484d',MR='#a8703c';
+const carinha=(x,y,boca,ext='')=>olho(x-18,y,8)+olho(x+18,y,8)+li(x-28,y+14,7,4.5,'#ff9aa8')+li(x+28,y+14,7,4.5,'#ff9aa8')+ca(boca)+ext;
+const forma=(d,f)=>des(RX,ca(d,f));
+const face=(f,boca,ext)=>des(RX,el(110,110,62,60,f)+carinha(110,100,boca,ext));
+const padrao=(f,s)=>des(RX,`<clipPath id="c"><rect x="56" y="56" width="108" height="108" rx="16"/></clipPath><g clip-path="url(#c)" stroke="none"><rect x="50" y="50" width="120" height="120" fill="${f}"/>${s}</g><rect x="56" y="56" width="108" height="108" rx="16" fill="none"/>`);
+const nota=(cor,y)=>des(cor,ca(`M118 ${y}V${y-78}L158 ${y-88}V${y-66}L128 ${y-58}V${y}Z`,cor)+el(104,y,25,19,cor,-18)+li(96,y-6,7,4,'#ffffffaa',-18));
+/* pessoa: pele, cabelo, roupa, enfeite da roupa, chapéu */
+const gente=(pele,cab,roupa,enf,chap)=>des(AM,cab+ca('M54 180Q56 142 110 142Q164 142 166 180Q140 196 110 196Q80 196 54 180Z',roupa)+enf+el(66,104,9,11,pele)+el(154,104,9,11,pele)+el(110,100,44,42,pele)+rosto(110,102,17,7)+chap);
+const curto=c=>ca('M64 100Q62 50 110 50Q158 50 156 100Z',c),longo=c=>ca('M58 146Q50 48 110 48Q170 48 162 146Z',c);
+const P1='#ffd9b8',P2='#c98a5a',P3='#8d5a3a',K1='#4a2c1a',K2='#2b2230',K3='#d9822b';
+const franja=(c)=>ca('M68 92Q70 58 110 58Q150 58 152 92Q130 84 118 72Q100 88 68 92Z',c);
+Object.assign(IMG,{
+ /* formas */
+ 'Círculo':des(RX,el(110,110,58,58,'#ff6b6b')),
+ Quadrado:des(RX,re(58,58,104,104,8,'#5ba4f0')),
+ 'Triângulo':forma('M110 48L172 156H48Z','#ffd23f'),
+ 'Retângulo':des(RX,re(42,72,136,76,8,'#5bc46a')),
+ 'Coração':forma('M110 168C34 118 50 56 86 56Q104 58 110 78Q116 58 134 56C170 56 186 118 110 168Z','#f0609a'),
+ Losango:forma('M110 40L164 110L110 180L56 110Z','#ff9f43'),
+ Feliz:face('#ffd84d','M88 122Q110 150 132 122Z'),
+ Triste:face('#8cc4f5','M92 138Q110 120 128 138',ls('M74 114Q62 134 74 138Q86 134 74 114Z','#2f7fd1')+ca('M80 84L96 78M140 84L124 78')),
+ Bravo:face('#ff7a6b','M92 136Q110 122 128 136',ca('M78 76L100 86M142 76L120 86')),
+ Assustado:face('#c9a4f5','M110 122Q122 122 122 136Q122 150 110 150Q98 150 98 136Q98 122 110 122Z',ca('M80 80Q88 72 98 78M140 80Q132 72 122 78')),
+ 'Com sono':des(RX,el(110,110,62,60,'#a6e3c4')+ca('M80 102Q90 112 100 102M120 102Q130 112 140 102')+el(110,132,9,8,'#fff')+li(78,118,7,4.5,'#ff9aa8')+li(142,118,7,4.5,'#ff9aa8')+tr('M142 60H156L142 76H156','#4a2c1a',5)),
+ Calmo:des(RX,el(110,110,62,60,'#8fe0a8')+ca('M80 104Q90 94 100 104M120 104Q130 94 140 104M94 126Q110 138 126 126')+li(76,118,7,4.5,'#ff9aa8')+li(144,118,7,4.5,'#ff9aa8')),
+ Listras:padrao('#fff',[50,82,114,146].map(x=>`<rect x="${x}" y="50" width="16" height="120" fill="#e5484d"/>`).join('')),
+ Bolinhas:padrao('#5ba4f0',[[76,76],[110,76],[144,76],[93,110],[127,110],[76,144],[110,144],[144,144]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#fff"/>`).join('')),
+ Xadrez:padrao('#fff',[0,1,2,3].flatMap(a=>[0,1,2,3].filter(b=>(a+b)%2).map(b=>`<rect x="${56+a*27}" y="${56+b*27}" width="27" height="27" fill="#2b2230"/>`)).join('')),
+ Ondas:padrao('#a6e3ff',[74,98,122,146].map(y=>`<path d="M44 ${y}q11-14 22 0t22 0t22 0t22 0t22 0t22 0" fill="none" stroke="#2f7fd1" stroke-width="8"/>`).join('')),
+ 'Zigue-zague':padrao('#ffe08a',[70,98,126,154].map(y=>`<path d="M44 ${y}l16-16 16 16 16-16 16 16 16-16 16 16 16-16 16 16" fill="none" stroke="#2f9e55" stroke-width="9"/>`).join('')),
+ Estrelinhas:padrao('#6a4cc0',[[82,82],[136,84],[108,114],[80,144],[138,144]].map(([x,y])=>ls(`M${x} ${y-14}l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z`,'#ffe14d')).join('')),
+ /* música */
+ 'Dó':nota('#e5484d',152),'Ré':nota('#ff8a1e',150),'Mi':nota('#f2c200',148),'Fá':nota('#43a047',146),'Sol':nota('#2f9fe0',144),'Lá':nota('#8e5bd9',142),
+ Tambor:des(TQ,ca('M52 90V146Q110 180 168 146V90Z','#e5484d')+tr('M56 104L74 156L92 112L110 164L128 112L146 156L164 104','#ffd23f',5)+el(110,90,58,22,'#fff3d9')+tr('M70 44L100 82M150 44L120 82','#4a2c1a',10)+tr('M70 44L100 82M150 44L120 82','#d9a05a',4)),
+ Pandeiro:des(TQ,el(110,110,60,60,'#d9a05a')+el(110,110,44,44,'#fff3d9')+[[110,58],[62,92],[158,92],[80,154],[140,154]].map(p=>el(...p,9,9,'#ffd23f')).join('')),
+ Chocalho:des(TQ,`<g transform="rotate(32 110 110)">${re(102,112,16,66,8,'#d9a05a')+el(110,82,38,42,'#5bc46a')+tr('M74 78Q92 90 110 78T146 78','#ffd23f',7)+tr('M78 98Q94 110 110 98T142 98','#e5484d',7)}</g>`),
+ Apito:des(TQ,tr('M66 118Q40 80 70 52','#2f7fd1',6)+ca('M98 82H176V108H138Q138 160 98 160Q58 158 60 120Q62 84 98 82Z','#e5484d')+el(98,122,16,16,'#4a2c1a')+ls('M122 84H136V96H122Z','#4a2c1a')),
+ /* profissões */
+ Bombeiro:gente(P1,curto(K1),VM,tr('M58 172H162','#ffd23f',9),ca('M54 82Q60 34 110 34Q160 34 166 82Q110 66 54 82Z',VM)+ca('M100 40H120V64L110 72L100 64Z','#ffd23f')),
+ 'Médica':gente(P2,longo(K2),'#fff',tr('M88 146V168Q88 180 98 180M132 146V164','#2f7fd1',5)+el(132,170,7,7,'#cfd6e2'),franja(K2)+el(110,60,16,14,'#fff')+tr('M110 53V67M103 60H117',VM,5)),
+ Cozinheiro:gente(P3,curto(K2),'#fff',[160,176].map(y=>li(100,y,4,4,'#4a2c1a')+li(120,y,4,4,'#4a2c1a')).join(''),ca('M72 78V60Q48 58 56 40Q66 26 84 34Q96 18 112 24Q132 16 142 34Q164 30 166 48Q164 60 148 60V78Q110 66 72 78Z','#fff')),
+ Astronauta:des(AM,ca('M54 180Q56 142 110 142Q164 142 166 180Q140 196 110 196Q80 196 54 180Z','#eef2f8')+re(92,160,36,18,5,'#5ba4f0')+li(102,169,4,4,VM)+li(116,169,4,4,'#ffd23f')+el(110,96,62,58,'#eef2f8')+el(110,98,48,42,'#274b8f')+el(110,102,36,34,P1)+rosto(110,100,14,6)+tr('M74 78Q84 64 98 62','#ffffffaa',6)),
+ Professora:gente(P1,longo(K3),'#5bc46a',ca('M96 144L110 162L124 144','#fff'),franja(K3)+`<g fill="none"><circle cx="93" cy="102" r="14"/><circle cx="127" cy="102" r="14"/><path d="M107 102H113"/></g>`),
+ Policial:gente(P2,curto(K2),'#2f5fb0',ls('M130 158l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z','#ffd23f'),ca('M56 66Q58 36 110 34Q162 36 164 66L152 78H68Z','#2f5fb0')+ca('M66 80Q110 66 154 80Q150 90 110 84Q70 90 66 80Z','#1e2f57')+el(110,56,8,9,'#ffd23f')),
+ Fazendeira:gente(P1,longo(K1),'#5ba4f0',tr('M88 146V178M132 146V178',VM,9),franja(K1)+ca('M40 74Q110 48 180 74Q164 86 110 80Q56 86 40 74Z','#f2c641')+ca('M78 66Q80 30 110 30Q140 30 142 66Q110 58 78 66Z','#f2c641')+tr('M80 60Q110 52 140 60',VM,6)),
+ Pedreiro:gente(P3,curto(K2),LJ,tr('M84 146V184M136 146V184','#ffe14d',9),ca('M62 78Q64 34 110 34Q156 34 158 78Z','#ffd23f')+ca('M50 80Q110 62 170 80Q166 90 110 82Q54 90 50 80Z','#ffd23f')+tr('M110 36V66','#e0a200',8)),
+ Piloto:gente(P1,curto(K1),MR,ca('M80 144Q110 172 140 144L132 164Q110 176 88 164Z','#fff3d9'),ca('M62 90Q58 40 110 40Q162 40 158 90Q140 74 110 74Q80 74 62 90Z','#7a4a22')+el(92,66,16,13,'#9fe0ff')+el(128,66,16,13,'#9fe0ff')),
+ Pintora:gente(P2,longo('#7a3b2a'),'#c78af0',[[86,164,VM],[110,176,'#ffd23f'],[134,164,'#2f9fe0']].map(([x,y,c])=>li(x,y,7,6,c)).join(''),franja('#7a3b2a')+ca('M58 66Q60 34 112 34Q168 34 164 62Q140 76 58 66Z',VM)+tr('M112 34V26','#4a2c1a',6)),
+ Dentista:gente(P1,curto(K3),'#7ed6df','',franja(K3)+ca('M80 112Q110 102 140 112V130Q110 148 80 130Z','#fff')+tr('M80 116L68 108M140 116L152 108','#4a2c1a',3)),
+ Marinheiro:gente(P2,curto(K1),'#fff',ca('M84 146L110 172L136 146','#2f5fb0'),ca('M66 74L72 42Q110 54 148 42L154 74Q110 62 66 74Z','#fff')+tr('M70 64Q110 54 150 64','#2f5fb0',6)),
+ Serrote:des(AM,`<g transform="rotate(-28 110 110)">${ca('M86 92H184V112L176 104L168 114L160 106L152 116L144 108L136 118L128 110L120 122L112 114L104 126L96 118L86 130Z','#cfd6e2')+ca('M86 82Q38 78 38 112Q38 142 70 140Q88 138 86 118ZM70 98Q54 98 54 112Q56 124 70 122Z','#c07a3a')}</g>`),
+ /* casa */
+ Geladeira:des(TQ,re(70,42,80,136,12,'#dff0f8')+ca('M70 90H150')+tr('M82 60V78M82 104V132','#4a2c1a',6)+ls('M128 116C110 104 116 92 128 100C140 92 146 104 128 116Z',VM)),
+ 'Fogão':des(TQ,re(58,70,104,104,8,'#f4f4f8')+ca('M58 96H162')+[74,98,122,146].map(x=>li(x,84,6,6,VM)).join('')+re(74,108,72,50,6,'#3a3a4a')+ls('M110 114Q130 132 118 150H102Q90 136 110 114Z',LJ)+tr('M72 66H98M122 66H148','#4a2c1a',7)),
+ Panela:des(TQ,tr('M50 104H170','#4a2c1a',14)+ca('M62 92H158V142Q158 164 136 164H84Q62 164 62 142Z',VM)+ca('M58 92Q64 66 110 66Q156 66 162 92Z','#ff7a7d')+el(110,60,10,8,'#3a3a4a')+tr('M78 108V136','#ffffff88',7)),
+ 'Escova de dentes':des(TQ,`<g transform="rotate(-36 110 110)">${re(36,106,150,16,8,'#2f9fe0')+re(44,84,46,22,3,'#fff')+ls('M44 84H90V92H44Z','#7ce8d8')+ca('M46 82Q50 66 62 74Q70 62 78 72Q90 68 90 82Z','#fff')}</g>`),
+ Sabonete:des(TQ,re(54,104,112,58,24,'#ffa9d6')+re(72,118,76,28,12,'#ffc4e2')+[[80,78,18],[116,66,13],[144,84,15]].map(([x,y,r])=>el(x,y,r,r,'#cfeeff')+li(x-r*.3,y-r*.3,r*.25,r*.25,'#fff')).join('')),
+ Patinho:des(TQ,ca('M56 126Q88 130 94 110H150Q176 110 180 92Q188 158 136 164H94Q56 162 56 126Z','#ffd84d')+el(88,86,34,32,'#ffd84d')+ca('M60 86Q34 84 36 98Q50 106 66 100Z',LJ)+olho(82,78,7)+ca('M108 132Q130 152 150 128')),
+ Ursinho:des(TQ,el(72,62,17,17,'#c08850')+el(148,62,17,17,'#c08850')+li(72,62,8,8,'#f2cfa0')+li(148,62,8,8,'#f2cfa0')+el(110,158,44,30,'#c08850')+li(110,162,24,18,'#f2cfa0')+el(62,148,15,18,'#c08850',30)+el(158,148,15,18,'#c08850',-30)+el(110,94,50,44,'#c08850')+el(110,110,20,15,'#f2cfa0')+li(110,103,7,5,'#3a1f12')+tr('M110 107V113M102 115Q110 122 118 115','#4a2c1a',3)+olho(90,88,7)+olho(130,88,7)),
+ Travesseiro:des(TQ,ca('M46 76Q110 90 174 76Q164 110 174 148Q110 136 46 148Q56 110 46 76Z','#b9d8ff')+tr('M96 98H112L96 116H112M122 108H134L122 122H134','#2f6db8',5)),
+ Pijama:des(TQ,ca('M78 50L44 78L58 98L74 88V122H146V88L162 98L176 78L142 50Q110 70 78 50Z','#7a6ae0')+ca('M74 122H146L150 180H118L110 146L102 180H70Z','#9a8cf0')+[[92,92],[128,84],[112,108],[86,156],[134,158]].map(p=>li(...p,5,5,'#ffe14d')).join('')),
+ Abajur:des(TQ,li(110,120,62,46,'#fff59a')+ca('M82 50H138L162 110H58Z','#ff9f43')+re(104,110,12,50,2,'#a8703c')+el(110,166,34,11,'#a8703c')),
+ Vassoura:des(TQ,`<g transform="rotate(24 110 110)">${re(105,30,10,92,5,'#d9a05a')+ca('M88 120H132L146 176H74Z','#ffd23f')+re(86,112,48,16,5,VM)+tr('M94 136L88 172M110 136V172M126 136L132 172','#e0a200',4)}</g>`),
+ 'Caixa de brinquedos':des(TQ,el(82,84,22,22,VM)+tr('M62 80Q82 92 102 80','#fff',5)+ca('M112 100V56L146 64V100Z','#5bc46a')+el(150,86,14,16,'#c08850')+re(46,98,128,72,8,'#5ba4f0')+ls('M110 156C78 138 88 112 110 126C132 112 142 138 110 156Z','#ffd23f'))
+});
+const letra=(l,x,y,k,c)=>`<text x="${x}" y="${y}" font-family="Baloo 2,Arial Rounded MT Bold,Arial,sans-serif" font-weight="800" font-size="${k}" fill="${c}" opacity=".9">${l}</text>`;
+const janela=(x,y)=>`<rect x="${x}" y="${y}" width="96" height="110" rx="8" fill="#bfe9ff" stroke="#fff" stroke-width="9"/><path d="M${x+48} ${y}v110M${x} ${y+55}h96" stroke="#fff" stroke-width="7"/>`;
+const predio=(x,y,w,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${640-y}" fill="${c}"/>${Array.from({length:Math.floor((600-y)/50)},(_,i)=>`<rect x="${x+14}" y="${y+18+i*50}" width="18" height="24" fill="#fff6c8"/><rect x="${x+w-32}" y="${y+18+i*50}" width="18" height="24" fill="#fff6c8"/>`).join('')}`;
+IMG['Letra A']=des(VM,`<g stroke="none">${letra('A',66,156,130,VM)}</g>`);
+Object.assign(IMG,{
+ bg10:cena('#fff0b8','#ffc36b','#ff8f6b',nv(110,90,1,'#fff','.9')+nv(370,150,.9,'#fff','.8')+letra('A',30,250,100,'#e5484d')+letra('B',392,330,96,'#2f7fd1')+letra('C',24,470,92,'#43a047')+letra('D',400,560,90,'#8e5bd9')+ff('M0 600Q140 550 270 610T480 580V860H0Z','#8fd66b')+ff('M0 740Q150 700 290 755T480 730V860H0Z','#6bb948')+letra('E',30,770,84,'#fff')+letra('O',404,790,80,'#ffe14d')),
+ bg11:cena('#e3d4ff','#b79cf5','#7a5ad0',`<circle cx="80" cy="120" r="46" fill="#ff7a8a" opacity=".85"/><path d="M390 70L446 170H334Z" fill="#ffd23f" opacity=".9"/><rect x="24" y="300" width="80" height="80" rx="8" fill="#5ba4f0" opacity=".9" transform="rotate(-12 64 340)"/><path d="M420 380L456 430L420 480L384 430Z" fill="#ff9f43" opacity=".9"/><circle cx="60" cy="560" r="32" fill="#5bc46a" opacity=".9"/><rect x="392" y="600" width="66" height="66" rx="8" fill="#f0609a" opacity=".9" transform="rotate(16 425 633)"/>`+ff('M0 760L80 690L160 760L240 690L320 760L400 690L480 760V860H0Z','#5a3fb0')),
+ bg12:cena('#2b1a5e','#8a3fae','#f0609a',ff('M90 0L-40 620H170ZM390 0L310 620H520Z','#fff3a0','.16')+`<g fill="#fff" opacity=".55" font-size="70" font-family="Arial,sans-serif"><text x="40" y="200">♪</text><text x="390" y="260">♫</text><text x="30" y="430">♫</text><text x="410" y="500">♪</text></g>`+ff('M0 700H480V860H0Z','#7a3f1e')+ff('M0 700H480V722H0Z','#b8763a')+ff('M0 0H60Q70 330 20 700H0ZM480 0H420Q410 330 460 700H480Z','#c8283f')+ff('M0 0H480V54Q440 90 400 54Q360 90 320 54Q280 90 240 54Q200 90 160 54Q120 90 80 54Q40 90 0 54Z','#e5484d')),
+ bg13:cena('#aee4ff','#d5f0ff','#f3e3b8',`<circle cx="400" cy="90" r="42" fill="#ffe36b"/>`+nv(120,110,1,'#fff')+predio(0,300,96,'#ff9f7a')+predio(100,380,84,'#7ec8e8')+predio(300,350,90,'#b9a3f0')+predio(392,270,88,'#f7c65b')+ff('M0 600Q140 560 270 610T480 590V860H0Z','#9ad97a')+ff('M190 604H290L400 860H80Z','#6d7280')+`<path d="M240 620V850" stroke="#ffe14d" stroke-width="9" stroke-dasharray="32 24"/>`),
+ bg14:cena('#ffe9cf','#ffdcb0','#f7c690',Array.from({length:8},(_,i)=>`<rect x="${i*60+20}" width="20" height="640" fill="#fff" opacity=".28"/>`).join('')+janela(28,120)+janela(356,120)+`<rect y="640" width="480" height="220" fill="#c98a55"/><path d="M0 690H480M0 745H480M0 805H480" stroke="#b0723e" stroke-width="5"/><rect y="628" width="480" height="16" fill="#fff"/><ellipse cx="240" cy="780" rx="200" ry="52" fill="#ff8f8f"/><ellipse cx="240" cy="780" rx="150" ry="36" fill="#ffd9d9"/>`+ff('M16 640V540H92V640ZM8 520Q54 490 100 520V560H8Z','#5ba4f0')+`<path d="M424 640V500" stroke="#7a4a22" stroke-width="10"/>`+ff('M396 440H452L474 506H374Z','#ffd23f'))
+});
 const im=(k,c)=>IMG[k]?`<img class="${c||'im'}" src="${IMG[k]}" alt="" draggable="false">`:'';
 const TEMAS={
  animais:[
@@ -495,15 +582,51 @@ const NOVOS=[
   ['Comidas quentinhas','☕|Chocolate quente|Cuidado, o chocolate está quente!','🍲|Sopa|A sopa tem legumes e esquenta a barriga.','🍞|Pão|O pão sai quentinho do forno.','🍪|Biscoito|O biscoito faz croc croc.','🍯|Mel|O mel é doce e quem faz é a abelha.','🥛|Leite|O leite ajuda os ossos a ficarem fortes.'],
   ['Viagem na neve','🛷|Trenó|O trenó desliza na neve.','🎿|Esqui|O esqui é para descer a montanha.','✈️|Avião|O avião voa acima das nuvens.','🚁|Helicóptero|O helicóptero voa e para no ar.','🚂|Trem|O trem faz piuí e anda nos trilhos.','🚜|Trator|O trator tira a neve do caminho.']]}
 ];
+/* ---------- pacote 2: cartas que não são iguais ----------
+   4º campo: 'L:A' = letra ↔ figura · 'P:🚒:Nome' = par diferente · 'S' = figura ↔ sombra · 'T:262' = nota que toca */
+NOVOS.push(
+ {n:'Vila das Letras',ic:'🔤',ici:'Letra A',pi:'coruja',cor:VM,bg:'#ffc36b',fases:[
+  ['Vogais','🐝|Abelha|A de abelha. Zum zum!|L:A','🐘|Elefante|E de elefante.|L:E','🧊|Iglu|I de iglu.|L:I','🥚|Ovo|O de ovo.|L:O','🍇|Uva|U de uva.|L:U'],
+  ['Letras dos bichos','🐱|Gato|G de gato. Miau!|L:G','🐮|Vaca|V de vaca. Muuu!|L:V','🐸|Sapo|S de sapo.|L:S','🐵|Macaco|M de macaco.|L:M','🐷|Porco|P de porco.|L:P','🦁|Leão|L de leão.|L:L'],
+  ['Letras das comidas','🍌|Banana|B de banana.|L:B','🍓|Morango|M de morango.|L:M','🍍|Abacaxi|A de abacaxi.|L:A','🍐|Pera|P de pera.|L:P','🍒|Cereja|C de cereja.|L:C','🍊|Laranja|L de laranja.|L:L'],
+  ['Letras dos brinquedos','⚽|Bola|B de bola.|L:B','🎲|Dado|D de dado.|L:D','🧸|Ursinho|U de ursinho.|L:U','🚂|Trenzinho|T de trenzinho. Piuí!|L:T','🤖|Robô|R de robô.|L:R','🎮|Videogame|V de videogame.|L:V'],
+  ['Letras do céu e da terra','🌙|Lua|L de lua.|L:L','⭐|Estrela|E de estrela.|L:E','☁️|Nuvem|N de nuvem.|L:N','🌳|Árvore|A de árvore.|L:A','🔥|Fogo|F de fogo.|L:F','⚡|Raio|R de raio.|L:R']]},
+ {n:'Reino das Formas',ic:'🔺',ici:'Triângulo',pi:'Coração',cor:RX,bg:'#b79cf5',fases:[
+  ['Formas','⚪|Círculo|O círculo é redondo e não tem pontas.','⬜|Quadrado|O quadrado tem quatro lados iguais.','🔺|Triângulo|O triângulo tem três pontas.','▬|Retângulo|O retângulo é comprido, como uma porta.','💗|Coração|O coração é a forma do amor.','🔶|Losango|O losango parece uma pipa.'],
+  ['Formas de verdade','⚪|Círculo|A bola é redonda como o círculo.|P:⚽:Bola','⬜|Quadrado|O presente parece um quadrado.|P:🎁:Presente','🔺|Triângulo|A fatia de pizza parece um triângulo.|P:🍕:Pizza','▬|Retângulo|A nota de dinheiro é um retângulo.|P:💵:Dinheiro','🔶|Losango|O ouros do baralho é um losango.|P:♦️:Carta de ouros','💗|Coração|O chocolate vem na caixa de coração.|P:💝:Caixa de coração'],
+  ['Sombras','☂️|Guarda-chuva|Você achou a sombra do guarda-chuva!|S','✈️|Avião|Você achou a sombra do avião!|S','🌵|Cacto|Você achou a sombra do cacto!|S','🚲|Bicicleta|Você achou a sombra da bicicleta!|S','🦆|Pato|Você achou a sombra do pato!|S','🔑|Chavinha|Você achou a sombra da chave!|S'],
+  ['Carinhas','😀|Feliz|Quando estou feliz, eu dou um sorriso.','😢|Triste|Quando estou triste, posso pedir um abraço.','😠|Bravo|Quando estou bravo, eu respiro bem fundo.','😨|Assustado|Quando levo um susto, chamo alguém de confiança.','😴|Com sono|Quando estou com sono, é hora de descansar.','😌|Calmo|Respirei fundo e fiquei calmo.'],
+  ['Estampas','🟥|Listras|As listras são compridas, como na zebra.','🔵|Bolinhas|As bolinhas são redondas, como na joaninha.','🏁|Xadrez|O xadrez tem quadradinhos.','🌊|Ondas|As ondas sobem e descem, como no mar.','⚡|Zigue-zague|O zigue-zague vai para lá e para cá.','✨|Estrelinhas|As estrelinhas parecem o céu à noite.']]},
+ {n:'Palco da Música',ic:'🎵',ici:'Tambor',pi:'Sol',cor:TQ,bg:'#8a3fae',fases:[
+  ['Instrumentos','🎸|Violão|O violão tem cordas.','🎹|Piano|O piano tem teclas brancas e pretas.','🎺|Trompete|No trompete a gente sopra.','🎻|Violino|O violino toca com um arco.','🥁|Tambor|O tambor faz bum bum bum!','🎷|Saxofone|O saxofone é dourado e curvado.'],
+  ['Notas coloridas','🎵|Dó|Dó é a primeira nota.|T:262','🎵|Ré|Ré vem depois do dó.|T:294','🎵|Mi|Mi vem depois do ré.|T:330','🎵|Fá|Fá vem depois do mi.|T:349','🎵|Sol|Sol também é nome de nota!|T:392','🎵|Lá|Lá vem depois do sol.|T:440'],
+  ['Barulhinhos','🔔|Sino|O sino faz blém blém!','⏰|Despertador|O despertador faz trim trim!','🎵|Apito|O apito faz piii!','🎵|Chocalho|O chocalho faz chic chic!','🎵|Pandeiro|O pandeiro anima o samba.','☎️|Telefone|O telefone toca: alô?'],
+  ['Hora do show','🎤|Microfone|No microfone a voz fica bem alta.','🎧|Fone|O fone toca música só para você. Volume baixinho!','💃|Dançarina|A dançarina gira e gira.','🎩|Cartola|A cartola faz parte da fantasia.','🎫|Ingresso|Com o ingresso a gente entra no show.','📻|Rádio|O rádio toca músicas e notícias.'],
+  ['Cantigas','🐸|Sapo|O sapo não lava o pé!','🦋|Borboletinha|A borboletinha está na cozinha.','🕷️|Dona Aranha|A dona aranha subiu pela parede.','🐥|Pintinho|O pintinho amarelinho cabe na minha mão.','🐟|Peixe vivo|Como pode o peixe vivo viver fora da água fria?','🚣|Barquinho|Rema, rema, rema o barquinho.']]},
+ {n:'Cidade das Profissões',ic:'🚒',ici:'Bombeiro',pi:'Astronauta',cor:AM,bg:'#7ec8e8',fases:[
+  ['Profissões','👨‍🚒|Bombeiro|O bombeiro apaga o fogo e salva pessoas.','👩‍⚕️|Médica|A médica cuida de quem está doente.','👨‍🍳|Cozinheiro|O cozinheiro prepara a comida.','👨‍🚀|Astronauta|O astronauta viaja para o espaço.','👩‍🏫|Professora|A professora ensina a ler e a contar.','👮|Policial|O policial ajuda a proteger as pessoas.'],
+  ['Quem usa o quê?','👨‍🚒|Bombeiro|O bombeiro usa o caminhão com escada.|P:🚒:Caminhão de bombeiro','👩‍⚕️|Médica|A médica anda na ambulância.|P:🚑:Ambulância','👨‍🍳|Cozinheiro|O cozinheiro usa a frigideira.|P:🍳:Frigideira','👨‍🚀|Astronauta|O astronauta viaja no foguete.|P:🚀:Foguete','👩‍🏫|Professora|A professora usa muitos livros.|P:📚:Livros','👮|Policial|O policial dirige a viatura.|P:🚓:Viatura'],
+  ['Ferramentas','🔨|Martelo|O martelo bate no prego.','🔧|Chave inglesa|A chave inglesa aperta e solta.','🔩|Parafuso|O parafuso prende as coisas.','🪚|Serrote|O serrote corta a madeira. Só adulto usa!','📏|Régua|A régua mede o tamanho.','🔦|Lanterna|A lanterna ilumina o escuro.'],
+  ['Carros que trabalham','🚒|Caminhão de bombeiro|Uó uó uó! Lá vai o caminhão de bombeiro.','🚑|Ambulância|A ambulância leva ao hospital bem rápido.','🚓|Viatura|A viatura é o carro da polícia.','🚜|Trator|O trator trabalha na fazenda.','🚌|Ônibus|O ônibus leva muita gente.','🚚|Caminhão|O caminhão carrega as compras.'],
+  ['Mais profissões','👩‍🌾|Fazendeira|A fazendeira planta e cuida dos bichos.','👷|Pedreiro|O pedreiro constrói casas.','👨‍✈️|Piloto|O piloto dirige o avião.','👩‍🎨|Pintora|A pintora faz quadros coloridos.','🦷|Dentista|O dentista cuida dos dentes.','⚓|Marinheiro|O marinheiro trabalha no navio.']]},
+ {n:'Casa',ic:'🏠',ici:'Ursinho',pi:'Patinho',cor:TQ,bg:'#ffdcb0',fases:[
+  ['Sala','🛋️|Sofá|No sofá cabe a família toda.','📺|Televisão|A televisão mostra desenhos.','🕰️|Relógio|O relógio mostra as horas.','💡|Lâmpada|A lâmpada ilumina a sala. Apague ao sair!','🖼️|Quadro|O quadro enfeita a parede.','🚪|Porta|Toc toc! Quem está na porta?'],
+  ['Cozinha','🧊|Geladeira|A geladeira deixa tudo geladinho.','🔥|Fogão|O fogão é quente. Só adulto mexe!','🍲|Panela|Na panela a gente faz o arroz.','🥄|Colher|A colher é boa para tomar sopa.','🍴|Garfo e faca|O garfo espeta a comida.','🍵|Xícara|Na xícara vai o chazinho.'],
+  ['Banheiro','🚿|Chuveiro|Hora do banho! Chuá chuá.','🛁|Banheira|A banheira fica cheia de espuma.','🚽|Vaso|Depois de usar, dê a descarga.','🪥|Escova de dentes|Escove os dentes depois de comer.','🧼|Sabonete|Lave as mãos com sabonete.','🦆|Patinho|O patinho de borracha boia na água.'],
+  ['Quarto','🛏️|Cama|A cama é para dormir bem gostoso.','🧸|Ursinho|O ursinho é bom de abraçar.','💤|Travesseiro|O travesseiro é bem fofinho.','📖|Livro|Uma história antes de dormir!','👕|Pijama|O pijama é a roupa de dormir.','💡|Abajur|O abajur faz uma luz fraquinha.'],
+  ['Eu ajudo em casa','🧹|Vassoura|Varrer deixa o chão limpinho.','🗑️|Lixeira|Lugar de lixo é na lixeira.','🧸|Caixa de brinquedos|Brincou? Agora é hora de guardar!','🍽️|Prato|Depois de comer, leve o prato para a pia.','👕|Camiseta|Roupa limpa vai para a gaveta.','🚿|Regador|Regar as plantas também é ajudar.']]}
+);
 NOVOS.forEach((m,k)=>{
  const w=5+k,todas=[];
  m.fases=m.fases.map(([nome,...cs],j)=>{
-  TEMAS[`f${w*5+j}`]=cs.map(s=>{const [e,n,f]=s.split('|'),it={e,n,f,cor:m.cor};if(!todas.some(x=>x.n===n))todas.push(it);return it});
+  TEMAS[`f${w*5+j}`]=cs.map(s=>{const [e,n,f,x='']=s.split('|'),[t,a,b]=x.split(':'),it={e,n,f,cor:m.cor};
+   if(t==='L')it.l=a;else if(t==='P')it.par={e:a,n:b,cor:m.cor};else if(t==='S')it.sombra=true;else if(t==='T')it.tom=+a;
+   if(!todas.some(y=>y.n===n||(it.l&&y.l===it.l)))todas.push(it);return it});
   return nome;
  });
  TEMAS[`m${w}`]=todas;MUNDOS.push(Object.assign(m,{deco:[],premio:m.ic}));
 });
-const PARES=[2,3,3,4,5],PARES_H=[4,5,6,6,8],PARES_N=[3,4,4,5,6],N=MUNDOS.length*5,SEC=20,NOVO=25;
+const PARES=[2,3,3,4,5],PARES_H=[4,5,6,6,8],PARES_N=[3,4,4,5,6],PARES_M=[4,4,5,5,6],N=MUNDOS.length*5,SEC=20,NOVO=25;
 const TEMPOS={4:70,9:65,14:60,19:70,24:150},VIDAS={3:6,8:5,13:5,18:6,23:8};
 /* mundos novos: 9 vidas para 5 pares e 100 s para 6 pares (memória média vence ~98% das fases de vidas) */
 for(let i=NOVO;i<N;i+=5){VIDAS[i+3]=9;TEMPOS[i+4]=100}
@@ -643,7 +766,7 @@ function mostraView(v){
 const saiDoJogo=()=>mostraView(faseAtual===null?'mundos':'mapa');
 function abreFase(i){
  faseAtual=i;mundo=(i/5)|0;gravar('jm_mundo',mundo);
- const m=MUNDOS[mundo],nf=m.fases?m.fases[i%5]:'';tema=m.tema||`f${i}`;pares=(i>=NOVO?PARES_N:i>=SEC?PARES_H:PARES)[i%5];
+ const m=MUNDOS[mundo],nf=m.fases?m.fases[i%5]:'';tema=m.tema||`f${i}`;pares=(i>=50?PARES_M:i>=NOVO?PARES_N:i>=SEC?PARES_H:PARES)[i%5];
  $('#opcoesLivre').hidden=true;$('#tituloJogo').textContent=`Fase ${i+1} · ${nf||m.n}`;
  mostraView('jogo');novoJogo();falar(`Fase ${i+1}. ${nf}`+(TEMPOS[i]?'. Fase com tempo! Preste atenção.':VIDAS[i]?'. Fase das vidas! Cuidado para não errar muito.':''));
 }
@@ -657,10 +780,14 @@ function frenteHTML(item,lado){
  if(item.img)return `<img class="im minha" src="${item.img}" alt="" draggable="false">`;
  if(tema==='cores')return `<div class="bola" style="background:${item.c}"></div>`;
  if(tema==='numeros'){if(lado===0)return `<div class="num">${item.k}</div>`;const ch=NUMIMG[item.k];if(!IMG[ch])return `<div class="e multi">${item.e.repeat(item.k)}</div>`;const w=item.k===1?'80%':item.k<=4?'44%':'31%';return `<div class="mult">${Array(item.k).fill(`<img src="${IMG[ch]}" alt="" style="width:${w}">`).join('')}</div>`}
- return cartaIcone(item);
+ if(item.l)return lado===0?`<div class="num letra" style="color:${item.cor}">${item.l}</div>`:`${cartaIcone(item)}<div class="pal${item.n.length>7?' lg':''}"><b style="color:${item.cor}">${item.n[0]}</b>${item.n.slice(1)}</div>`;
+ if(lado===1&&item.par)return cartaIcone(item.par);
+ return cartaIcone(item,lado===1&&item.sombra);
 }
+/* nome de cada carta: na letra fala a letra, no par diferente fala o nome do par */
+const nomeCarta=c=>c.lado===0&&c.it.l?c.it.l:c.lado===1&&c.it.par?c.it.par.n:c.lado===1&&c.it.sombra?'Sombra':c.it.n;
 /* sem desenho próprio: emoji dentro da mesma moldura dos desenhos */
-const cartaIcone=it=>im(it.n)||`<svg class="im" viewBox="0 0 220 220" aria-hidden="true">${moldura(it.cor||AZ,`<text x="110" y="113" font-size="104" text-anchor="middle" dominant-baseline="central">${it.e}</text>`)}</svg>`;
+const cartaIcone=(it,sombra)=>im(it.n)||`<svg class="im" viewBox="0 0 220 220" aria-hidden="true">${moldura(it.cor||AZ,`<text x="110" y="113" font-size="104" text-anchor="middle" dominant-baseline="central"${sombra?' style="filter:brightness(0)"':''}>${it.e}</text>`)}</svg>`;
 function placar(){$('#placar').textContent=`Jogadas: ${jogadas} · Pares: ${achados}/${pares}`}
 const deitada=matchMedia('(min-width:900px) and (orientation:landscape)');
 const COLS_TV={2:4,3:6,4:4,5:5,6:6,8:8};
@@ -726,8 +853,8 @@ function mostra(ico,tit,txt,anima){
 function icone(it){if(it.img)return `<img src="${it.img}" alt="" style="border-radius:12px;object-fit:contain">`;return tema==='cores'?`<span style="display:inline-block;width:44px;height:44px;border-radius:50%;background:${it.c}"></span>`:tema==='numeros'?`<b style="font-size:44px;color:var(--back1)">${it.k}</b>`:cartaIcone(it)}
 function virar(el,c){
  if(trava||el.classList.contains('vira')||el.classList.contains('ok'))return;
- el.classList.add('vira');el.setAttribute('aria-label',c.it.n);bip(520,.12,'triangle');
- falar(c.it.n);
+ const nc=nomeCarta(c);el.classList.add('vira');el.setAttribute('aria-label',nc);if(c.it.tom)bip(c.it.tom,.7,'triangle');else bip(520,.12,'triangle');
+ falar(nc);
  abertas.push({el,c});
  if(abertas.length<2)return;
  jogadas++;placar();trava=true;
