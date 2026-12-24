@@ -116,6 +116,16 @@ button{font-family:inherit}
 #relogio{display:inline-block}#relogio.bate{animation:bate .4s}@keyframes bate{40%{transform:scale(1.35)}}
 #relogio.pouco{color:#e5484d;font-weight:800}
 
+/* no celular, os botões ficam sempre à vista, mesmo com a lista de mundos rolada */
+.fixo{display:contents}
+@media(max-width:899px){
+ .fixo{display:block;position:sticky;top:0;z-index:5}.fixo .topo{position:relative}
+ .fixo .acoes{flex-wrap:nowrap;gap:8px;padding:10px 12px;background:#1b2a5e;box-shadow:0 4px 0 rgba(0,0,0,.18);max-width:none}
+ #vMundos .fixo .acoes>button{font-size:15px;line-height:1.1;padding:6px 8px;min-height:50px}
+ #vMundos .fixo .acoes>button:not(.adm){flex:1 1 0;max-width:190px}
+ #vMundos .fixo .adm{flex:none;width:50px;height:50px;padding:0;font-size:24px}
+}
+
 /* ===== TELA CHEIA ===== */
 .fechar,.barra .fechar{flex:none;width:48px;height:48px;border:0;border-radius:14px;background:#e5484d;color:#fff;font-size:22px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation}
 .topo>div{flex:1}
@@ -285,12 +295,14 @@ body.teclas #mapa .fase:focus{z-index:4}
 <body>
 
 <section id="vMundos">
+<div class="fixo">
 <div class="topo">
 <div><h1>🧠 Jogo da Memória</h1><small>Escolha um mundo</small></div>
 <button class="tot" id="tot" aria-label="Total de estrelas. Segure para zerar o progresso">⭐ 0/60</button>
 <button class="fechar" hidden aria-label="Fechar a tela cheia">✕</button>
 </div>
 <div class="acoes"><button class="livre" id="btnLivre">🎲 Jogo livre</button><button class="livre" id="btnCoruja">🦉 Siga a coruja</button><button class="btAlbum" id="btnAlbum">📒 Álbum</button><button class="adm" id="btnAdm" aria-label="Modo ADM">⚙️</button></div>
+</div>
 <div class="mundos" id="mundos" aria-label="Mundos"></div>
 </section>
 
