@@ -1358,7 +1358,7 @@ const COR_TIPOS={
   return{partes:['Olhe e escute!'],ops:o,fixo:true,bom:'Igualzinho! Que memória!',ruim:['As luzes eram em outra ordem.'],liga(r){
    const ops=corCorpo.querySelectorAll('.corOp'),g=corCorpo.querySelector('.corOps');r.trava=true;r.prox=0;g.classList.add('fala');
    let t=200;s.forEach(k=>{corApos(r.fala,()=>{ops[k].classList.add('luz');bip(COR_NOTAS[k],.45,'triangle')},t);corApos(r.fala,()=>ops[k].classList.remove('luz'),t+550);t+=850});
-   corApos(r.fala,()=>{g.classList.remove('fala');r.trava=false;corDiz('Agora é você!');corFalar(['Agora é você!'])},t)},
+   corApos(r.fala,()=>{g.classList.remove('fala');r.trava=false;r.desde=Date.now()-200;corDiz('Agora é você!');corFalar(['Agora é você!'])},t)},
    toca(r,b,k){if(k!==s[r.prox])return corErra(b,s[r.prox]);bip(COR_NOTAS[k],.35,'triangle');b.classList.add('luz');setTimeout(()=>b.classList.remove('luz'),220);if(++r.prox===s.length)corAcerta()}}},
  conta(q,max,cego){
   const n=Math.max(1,max-Math.floor(Math.random()*2)),o=corSorteia(COR_GRUPOS.bicho,+q),c=o[0];c.ok=true;
@@ -1369,7 +1369,7 @@ const COR_TIPOS={
    if(r.feitos===n)corDepois(corAcerta,1700)}}},
  lembra(q,s){const o=corSorteia(corGrupo(Math.random()<.5?'bicho':'fruta'),+q),c=o[0];c.ok=true;return{partes:['Olhe bem e guarde o lugar!'],ops:o,dica:'👀',bom:'Que memória boa!',ruim:['Ele estava em outro lugar.'],liga(r){
   r.trava=true;corApos(r.fala,()=>{corCorpo.querySelectorAll('.corOp').forEach(b=>{b.innerHTML='<span class="oculto">?</span>';b.setAttribute('aria-label','Escondido')});
-   r.partes=[`Onde está ${c.a==='na'?'a':'o'} ${corNome(c)}?`];$('#vCoruja .corDica').innerHTML=c.h;r.dica=c.h;r.trava=false;corDiz(r.partes[0]);corFalar(r.partes)},s*1000)},
+   r.partes=[`Onde está ${c.a==='na'?'a':'o'} ${corNome(c)}?`];$('#vCoruja .corDica').innerHTML=c.h;r.dica=c.h;r.trava=false;r.desde=Date.now()-200;corDiz(r.partes[0]);corFalar(r.partes)},s*1000)},
   mostra(){corCorpo.querySelectorAll('.corOp').forEach((b,k)=>b.innerHTML=this.ops[k].h)}}},
  contra(par,q,lim){
   const ps=embaralha(par==='x'?COR_PARES.slice():[COR_PARES[par]]).slice(0,q/2),l=Math.random()<.5?0:1,dito=ps[0][l],certo={...ps[0][1-l],ok:true};
@@ -1408,7 +1408,7 @@ function corComeca(f,direto){
 }
 function corRodada(){
  const [tipo,...a]=corPlano[corPasso].split(':'),r=COR_TIPOS[tipo](...a);
- corPara();corR=r;r.trava=false;r.prox=0;r.verde=false;r.ops=r.ops||[];if(!r.fixo)embaralha(r.ops);
+ corPara();corR=r;r.desde=Date.now();r.trava=false;r.prox=0;r.verde=false;r.ops=r.ops||[];if(!r.fixo)embaralha(r.ops);
  const q=r.ops.length||1,cc=q===1?1:q>8?4:q>4?3:2,cl=q<=4?q:q<=6?3:q<=8?4:5;
  corCorpo.innerHTML=`<div class="corPassos" role="img" aria-label="Pedido ${corPasso+1} de ${corPlano.length}">${corPlano.map((_,i)=>`<i class="${i<corPasso?'ok':i===corPasso?'ja':''}"></i>`).join('')}</div><button class="corFala ${r.raposa?'raposa':''}" aria-label="Ouvir de novo"><span class="quem">${r.raposa?'🦊':im('coruja','x')||'🦉'}</span><b aria-live="polite"></b></button><div class="corDica"></div><div class="corOps" style="--cc:${cc};--cl:${cl};--li:${Math.ceil(q/cl)}">${r.grande?`<button class="corOp grande" data-k="0" aria-label="Espere">${corGrande('✋','Espere')}</button>`:r.ops.map((o,k)=>`<button class="corOp" data-k="${k}" aria-label="${o.n}">${o.h}</button>`).join('')}</div>`;
  corDiz(r.partes.join(' '));r.fala=corFalar(r.partes,{raposa:!!r.raposa});
@@ -1448,7 +1448,8 @@ corCorpo.addEventListener('click',e=>{
  if(e.target.closest('.corFala')){if(!r.grande||!r.verde)corFalar(r.partes,{raposa:!!r.raposa});return}
  const b=e.target.closest('.corOp');if(!b||b.classList.contains('ok'))return;
  /* toque tremido no mesmo lugar conta como um só */
- const ag=Date.now();if(b===corUltB&&ag-corUltimo<130)return;corUltB=b;corUltimo=ag;
+ const ag=Date.now();if(ag-r.desde<500)return; /* dedo que sobrou do pedido anterior */
+ if(b===corUltB&&ag-corUltimo<130)return;corUltB=b;corUltimo=ag;
  const k=+b.dataset.k;
  if(r.toca)return r.toca(r,b,k);
  if(r.grande)return r.verde?corAcerta():corErra(b);
@@ -1467,7 +1468,11 @@ function corAcaba(){
  $('#corEst').textContent='⭐'.repeat(e);$('#corFimTxt').textContent=t+(e<3?' Passe sem perder para ganhar 3 estrelas.':'');
  $('#corProx').textContent=ult?'Outro modo ▶':'Próxima fase ▶';
  $('#corFim').classList.add('aberto');corFalar(['Parabéns!',t]);if(teclas)focaPadrao();
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<20+e*6;i++){const c=document.createElement('div');c.className='confete';c.textContent=['🦉','⭐','🎉','✨'][i%4];
+  c.style.cssText=`left:${Math.random()*100}vw;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.8}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),4900)}
 }
+/* saiu do jogo no meio (ligação, tela apagada): volta para as fases, sem contar como derrota */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&corR&&corTela==='jogo'&&vista()==='coruja'&&!document.querySelector('.modal.aberto')){window.speechSynthesis?.cancel?.();corFases(corM)}});
 $('#btnCoruja').onclick=()=>{corAbre();corFalar(['Siga a coruja!','Escolha um modo.'])};
 $('#corProx').onclick=()=>{if(corF===corM.fases.length-1)corAbre();else corComeca(corF+1,true)};
 $('#corDenovo').onclick=()=>corComeca(corF,true);$('#corPDenovo').onclick=()=>corComeca(corF,true);
