@@ -76,6 +76,9 @@ button{font-family:inherit}
 #senha .campo{font-size:34px;text-align:center;letter-spacing:12px;margin-top:10px}
 #senhaErro{color:#e5484d;min-height:24px;margin:6px 0 0;font-size:16px}
 
+.rel{position:absolute;right:-16px;top:-10px;width:32px;height:32px;border-radius:50%;background:#fff;font-size:19px;line-height:32px;text-align:center;box-shadow:0 2px 0 #0003}
+#relogio.pouco{color:#e5484d;font-weight:800}
+
 /* ===== TELA CHEIA ===== */
 .fechar,.barra .fechar{flex:none;width:48px;height:48px;border:0;border-radius:14px;background:#e5484d;color:#fff;font-size:22px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation}
 .topo>div:first-child{flex:1}
@@ -339,7 +342,7 @@ const MUNDOS=[
  {n:'Céu dos Números',ic:'🔢',ici:'estrela',pi:'foguete',tema:'numeros',bg:'linear-gradient(#1b2a5e,#3c3a8f)',deco:['✨','🌙','⭐','🪐','✨'],premio:'🚀'},
  {n:'Cidade dos Heróis',ic:'⚡',ici:'Faísca',pi:'trofeu',tema:'herois',bg:'linear-gradient(#1a1147,#d1568f)',deco:[],premio:'🏆'}
 ];
-const PARES=[2,3,3,4,5],PARES_H=[4,5,6,6,8],TEMPO_H=[0,0,0,90,150],N=25,SEC=20,XS=[50,78,56,22,44],PASSO=130,GAP=150,BASE=110;
+const PARES=[2,3,3,4,5],PARES_H=[4,5,6,6,8],TEMPOS={4:60,9:55,14:50,19:45,23:90,24:150},N=25,SEC=20,XS=[50,78,56,22,44],PASSO=130,GAP=150,BASE=110;
 const NUMIMG={1:'n_estrela',2:'n_Maçã',3:'n_peixe',4:'n_flor',5:'n_balao',6:'n_joaninha'};
 const COLS={2:2,3:3,4:4,5:5,6:4,8:4};
 const $=s=>document.querySelector(s);
@@ -401,7 +404,7 @@ function desenhaMapa(){
   if(i>=SEC&&!sec)return;
   const st=prog[i];total+=st;
   const cls=estado(i);
-  html+=`<button class="fase ${cls}" data-i="${i}" style="left:${p.x}%;top:${p.y}px" aria-label="Fase ${i+1}${cls==='trava'?', fechada':''}">${cls==='trava'?'🔒':i+1}${st?`<span class="est">${'⭐'.repeat(st)}${'<i>⭐</i>'.repeat(3-st)}</span>`:''}${cls==='atual'?`<span class="coruja">${im('coruja','x')||'🦉'}</span>`:''}</button>`;
+  html+=`<button class="fase ${cls}" data-i="${i}" style="left:${p.x}%;top:${p.y}px" aria-label="Fase ${i+1}${cls==='trava'?', fechada':''}${TEMPOS[i]?', com tempo':''}">${cls==='trava'?'🔒':i+1}${TEMPOS[i]?'<span class="rel">⏱️</span>':''}${st?`<span class="est">${'⭐'.repeat(st)}${'<i>⭐</i>'.repeat(3-st)}</span>`:''}${cls==='atual'?`<span class="coruja">${im('coruja','x')||'🦉'}</span>`:''}</button>`;
   if(i%5===4)html+=`<div class="premio ${prog[i]?'':'trava'}" style="left:${p.x>50?20:80}%;top:${p.y-55}px" aria-label="Figurinha do mundo ${MUNDOS[(i/5)|0].n}">${im(MUNDOS[(i/5)|0].pi,"x")||MUNDOS[(i/5)|0].premio}</div>`;
  });
  if(!sec)html+=`<button class="portal" style="top:${pts[SEC+1].y-90}px"><i>🔒</i><b>Modo Secreto</b><span>Termine a fase 20 para abrir!</span></button>`;
@@ -450,7 +453,7 @@ function mostraView(v){
 function abreFase(i){
  faseAtual=i;const m=MUNDOS[(i/5)|0];tema=m.tema;pares=(i>=SEC?PARES_H:PARES)[i%5];
  $('#opcoesLivre').hidden=true;$('#tituloJogo').textContent=`Fase ${i+1} · ${m.n}`;
- mostraView('jogo');novoJogo();falar(`Fase ${i+1}`);
+ mostraView('jogo');novoJogo();falar(`Fase ${i+1}`+(TEMPOS[i]?'. Fase com tempo! Preste atenção.':''));
 }
 function abreLivre(){
  faseAtual=null;$('#opcoesLivre').hidden=false;$('#chipHerois').hidden=!secreto();
@@ -477,8 +480,8 @@ let tempo=0,passou=false,tique=null,resultado=null;
 function paraRelogio(){clearInterval(tique);tique=null}
 function mostraRelogio(){$('#relogio').textContent=tempo>0?`⏱️ ${Math.floor(tempo/60)}:${String(tempo%60).padStart(2,'0')}`:''}
 function ligaRelogio(){
- paraRelogio();passou=false;tempo=faseAtual!==null&&faseAtual>=SEC?TEMPO_H[faseAtual%5]:0;mostraRelogio();
- if(tempo)tique=setInterval(()=>{if(document.hidden)return;tempo--;mostraRelogio();if(tempo<=0){paraRelogio();passou=true;$('#relogio').textContent='⏱️ 0:00';mostra('⏱️','O tempo acabou!','Continue jogando: ainda dá para ganhar 2 estrelas.',true);falar('O tempo acabou, mas continue jogando!')}},1000);
+ paraRelogio();passou=false;tempo=TEMPOS[faseAtual]||0;$('#relogio').classList.remove('pouco');mostraRelogio();
+ if(tempo)tique=setInterval(()=>{if(document.hidden)return;tempo--;mostraRelogio();if(tempo<=10){$('#relogio').classList.add('pouco');if(tempo>0)bip(740,.08,'triangle')}if(tempo<=0){paraRelogio();passou=true;$('#relogio').textContent='⏱️ 0:00';mostra('⏱️','O tempo acabou!','Continue jogando: ainda dá para ganhar 2 estrelas.',true);falar('O tempo acabou, mas continue jogando!')}},1000);
 }
 /* grava na hora do último par, mesmo que a criança saia antes da festa */
 function registra(){
@@ -512,7 +515,8 @@ function novoJogo(){
   trava=true;const cs=[...b.children];
   timers.push(setTimeout(()=>{cs.forEach(c=>c.classList.add('vira'));mostra('👀','Olhe bem!','Guarde onde está cada carta.',true)},300));
   timers.push(setTimeout(()=>{cs.forEach(c=>c.classList.remove('vira'));trava=false;mostra(im('coruja','x')||'🦉','Agora é com você!','Ache os pares iguais.',true)},2600));
- }else mostra(im('coruja','x')||'🦉','Vamos aprender!','Cada par que você achar mostra uma curiosidade.',false);
+ }else if(tempo)mostra('⏱️','Fase com tempo!',`Ache os pares em ${tempo} segundos para ganhar 3 estrelas.`,true);
+ else mostra(im('coruja','x')||'🦉','Vamos aprender!','Cada par que você achar mostra uma curiosidade.',false);
 }
 function mostra(ico,tit,txt,anima){
  $('#aIco').innerHTML=ico;$('#aTit').textContent=tit;$('#aTxt').textContent=txt;
