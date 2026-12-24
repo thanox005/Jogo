@@ -17,6 +17,13 @@ HZ = 24000
 CORUJA, RAPOSA = 42, 43
 # palavras que a voz lê errado -> como escrever para ela ler certo
 DIZER = json.load(open(os.path.join(AQUI, 'pronuncia.json'), encoding='utf8'))
+# sons que esta voz erra, na escrita fonética do espeak -> como ela acerta (conferido com reconhecimento de voz)
+SONS = (('tʃ', 'ʧ'), ('dʒ', 'ʤ'), ('g', 'ɡ'),
+        ('mˈũɪ̃t', 'mˈuint'),  # muito
+        ('ʎ', 'li'),  # folha, abelha
+        ('ʲ', ''),  # violão
+        ('eɪm', 'eɪŋ'),  # bem
+        ('x', 'ʁ'))  # raio, carro
 est = {}
 
 
@@ -34,10 +41,16 @@ def abre():
         est['t'][a or ' '] = int(b)
 
 
-def fala(texto, voz, vel):
+def fonemas(texto):
+    for a, b in DIZER.items():
+        texto = texto.replace(a, b)
     s = ' '.join(''.join(x) for x in est['p'].phonemize('pt-br', texto))
-    for a, b in (('tʃ', 'ʧ'), ('dʒ', 'ʤ'), ('g', 'ɡ')):
+    for a, b in SONS:
         s = s.replace(a, b)
+    return s
+
+
+def fala(s, voz, vel):
     ids = [est['t'][c] for c in s if c in est['t']]
     e = [i.name for i in est['s'].get_inputs()]
     return est['s'].run(None, {
@@ -58,10 +71,8 @@ def apara(x):
 def grava(item):
     k, texto, nome = item
     rap = k.startswith('raposa|')
-    for a, b in DIZER.items():
-        texto = texto.replace(a, b)
     # frases curtas mais devagar, para a criança entender
-    x = apara(fala(texto, RAPOSA if rap else CORUJA, .85 if len(texto) < 12 else .92))
+    x = apara(fala(fonemas(texto), RAPOSA if rap else CORUJA, .85 if len(texto) < 12 else .92))
     f = 'asetrate=28800,aresample=44100,atempo=0.87,' if rap else ''
     # volume igual em todas as frases e sem estourar
     rms = np.sqrt(np.mean(x[np.abs(x) > .02] ** 2))
@@ -80,7 +91,9 @@ def dura(nome):
 
 def main():
     frases = json.load(open(os.path.join(AQUI, 'frases.json'), encoding='utf8'))
-    nomes = {x['k']: hashlib.sha1(f"{VERSAO}|{x['k']}|{x['t']}".encode()).hexdigest()[:10] for x in frases}
+    abre()
+    # o nome do arquivo muda junto com a pronúncia, para o navegador não usar o áudio antigo
+    nomes = {x['k']: hashlib.sha1(f"{VERSAO}|{x['k']}|{fonemas(x['t'])}".encode()).hexdigest()[:10] for x in frases}
     falta = [(x['k'], x['t'], nomes[x['k']]) for x in frases
              if not os.path.exists(os.path.join(SAIDA, nomes[x['k']] + '.mp3'))]
     print(len(falta), 'para gravar', flush=True)

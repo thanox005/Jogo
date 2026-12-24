@@ -9,6 +9,6 @@ Quando criar cartas, fases ou frases novas:
 2. `PW=<pasta do playwright> node ferramentas/voz/lista.cjs`
 3. `KOKORO=<pasta do modelo> python3 ferramentas/voz/gerar.py` (grava só o que falta; o começo do arquivo diz o que instalar)
 
-Se a voz ler uma palavra errado, escreva em `pronuncia.json` como ela deve ser lida e apague o MP3 daquela frase antes do passo 3.
+Se a voz ler uma palavra errado, escreva em `pronuncia.json` como ela deve ser lida (`{"errada":"jeito certo"}`) e repita o passo 3.
 
 A voz é do Kokoro-82M (licença Apache 2.0).

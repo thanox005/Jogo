@@ -4,6 +4,8 @@ const fs=require('fs'),path=require('path'),{chromium}=require(process.env.PW||'
 const raiz=path.resolve(__dirname,'../..');
 const norma=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const chave=t=>norma(t)+(/,\s*$/.test(t)?',':'');
+/* nome de cada letra como se fala; sozinha, "E" sairia "i" e "O" sairia "u" */
+const LETRAS={A:'á',E:'é',F:'éfe',L:'éle',M:'ême',N:'êne',O:'ó',R:'érre',S:'ésse'},letra=l=>`Letra ${LETRAS[l]||l}`;
 const fem=n=>n===1?'uma':n===2?'duas':n>20&&n%10===1?`${n-1} e uma`:n>20&&n%10===2?`${n-2} e duas`:n;
 (async()=>{
  const b=await chromium.launch(),p=await b.newPage();
@@ -20,8 +22,7 @@ const fem=n=>n===1?'uma':n===2?'duas':n>20&&n%10===1?`${n-1} e uma`:n>20&&n%10==
  const fala=(t,dizer)=>t&&r(chave(t),t.replace(/[^\p{L}\p{N}\p{P} ]/gu,'').trim(),dizer);
  const nome=t=>fala(t,t+(/[.!?]$/.test(t)?'':'.'));
  for(const i of d.itens){nome(i.n);
-  /* "E de elefante" sairia "i de elefante" */
-  fala(i.f,/^[A-Z] de /.test(i.f||'')?i.f.replace(/^([A-Z]) de /,'Letra $1, de '):undefined);if(i.par)nome(i.par);if(i.l)r(norma(i.l),i.l,`Letra ${i.l}.`)}
+  fala(i.f,/^[A-Z] de /.test(i.f||'')?i.f.replace(/^([A-Z]) de /,(_,l)=>letra(l)+', de '):undefined);if(i.par)nome(i.par);if(i.l)r(norma(i.l),i.l,letra(i.l)+'.')}
  [...d.mundos,...d.fases,...d.chips.map(t=>t.replace(/[^\p{L} ]/gu,'').trim()),'Sombra','Modo Secreto','Carta'].forEach(nome);
  for(let i=1;i<=d.N;i++){
   fala(`Fase ${i}.`);fala(`Vença a fase ${i} para ganhar esta figurinha.`);
