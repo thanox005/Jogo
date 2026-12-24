@@ -196,6 +196,42 @@ body.teclas #mapa .fase:focus{z-index:4}
 }
 @supports not (aspect-ratio:1){.card::before{content:"";display:block;padding-top:133.3%}.frente .bola::before{content:"";display:block;padding-top:100%}}
 
+/* ===== SIGA A CORUJA ===== */
+.acoes{flex-wrap:wrap}
+#btnCoruja{background:#c2410c}
+#vCoruja{padding:16px;min-height:100vh}
+.corNiveis{display:grid;gap:12px;margin-top:16px}
+.corNivel{display:flex;align-items:center;gap:14px;border:3px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);padding:12px 16px;min-height:88px;text-align:left;cursor:pointer;font-size:22px;font-weight:800;line-height:1.15}
+.corNivel>i{font-style:normal;font-size:40px}.corNivel>span{flex:1}
+.corNivel small{display:block;font-size:16px;font-weight:500;color:var(--soft)}
+.corNivel b{font-size:18px;letter-spacing:-1px;white-space:nowrap}.corNivel b u{text-decoration:none;opacity:.25}
+.corPassos{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.corPassos i{width:20px;height:20px;border-radius:50%;background:var(--line)}
+.corPassos i.ok{background:var(--ok)}.corPassos i.ja{background:var(--back1);transform:scale(1.25)}
+.corFala{display:flex;align-items:center;gap:12px;width:100%;border:4px solid var(--line);border-radius:24px;background:var(--panel);color:var(--ink);padding:10px 14px;min-height:112px;text-align:left;cursor:pointer}
+.corFala .quem{flex:none;width:84px;height:84px;font-size:68px;line-height:84px;text-align:center}.corFala .quem img{width:100%;height:100%;display:block}
+.corFala b{flex:1;font-size:25px;line-height:1.15}
+.corFala.raposa{border-color:#e8590c}.corFala.boa{border-color:var(--ok)}.corFala.ops{border-color:#ffb200}
+.corDica{display:flex;gap:8px;align-items:center;justify-content:center;min-height:60px;margin:8px 0;font-size:30px;font-weight:800}
+.corDica img,.corDica .corBola{width:52px;height:52px;display:block}
+.corDica .nao{position:relative}.corDica .nao::after{content:"🚫";position:absolute;right:-12px;bottom:-12px;font-size:28px;line-height:1}
+.corOps{display:grid;gap:14px;grid-template-columns:repeat(var(--cc,2),minmax(0,1fr));max-width:calc(200px*var(--cc,2));margin:0 auto}
+.corOp{border:5px solid var(--line);border-radius:26px;background:var(--panel);padding:8px;cursor:pointer;touch-action:manipulation;position:relative}
+.corOp img{width:100%;height:auto;aspect-ratio:1;display:block;pointer-events:none}
+.corBola{display:block;width:100%;aspect-ratio:1;border-radius:50%;border:4px solid rgba(0,0,0,.14)}
+.corOp.ok{border-color:var(--ok)}.corOp.ok::after{content:"✅";position:absolute;right:-6px;top:-10px;font-size:32px;line-height:1}
+.corOp.treme{animation:treme .4s}
+.corOp.ajuda{border-color:#ffb200;animation:pulsa 1s ease-in-out infinite}
+.corOp.grande{aspect-ratio:1;border-radius:50%;background:#c92a2a;color:#fff;border-color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.25);font-size:44px;font-weight:800;line-height:1.1}
+.corOp.grande span{display:block;font-size:72px;line-height:1.1}.corOp.grande.ja{background:#1f8f52}
+.corBarra{height:18px;border-radius:9px;background:var(--line);overflow:hidden;max-width:400px;margin:16px auto 0}
+.corBarra i{display:block;height:100%;background:var(--ok);transform-origin:left;animation:corEnche linear both}
+@keyframes corEnche{from{transform:scaleX(0)}}
+.corRegra{text-align:center;padding-top:16px}.corRegra .bt{margin-top:18px;font-size:24px}
+@media(prefers-reduced-motion:reduce){.corOp.ajuda{animation:none}}
+@media (min-width:900px) and (orientation:landscape){#vCoruja{padding:12px 16px}#vCoruja .wrap{max-width:900px}.corFala{min-height:100px}.corFala b{font-size:32px}
+ .corOps{--cc:var(--cl,4)!important;max-width:min(100%,calc((100vh - 370px)/var(--li,1)*var(--cl,4)),calc(230px*var(--cl,4)))}}
+
 </style>
 </head>
 <body>
@@ -206,7 +242,7 @@ body.teclas #mapa .fase:focus{z-index:4}
 <button class="tot" id="tot" aria-label="Total de estrelas. Segure para zerar o progresso">⭐ 0/60</button>
 <button class="fechar" hidden aria-label="Fechar a tela cheia">✕</button>
 </div>
-<div class="acoes"><button class="livre" id="btnLivre">🎲 Jogo livre</button><button class="adm" id="btnAdm" aria-label="Modo ADM">⚙️</button></div>
+<div class="acoes"><button class="livre" id="btnLivre">🎲 Jogo livre</button><button class="livre" id="btnCoruja">🦉 Siga a coruja</button><button class="adm" id="btnAdm" aria-label="Modo ADM">⚙️</button></div>
 <div class="mundos" id="mundos" aria-label="Mundos"></div>
 </section>
 
@@ -286,6 +322,24 @@ body.teclas #mapa .fase:focus{z-index:4}
 </section>
 <p class="dica">Dica para os pais: toque em 🔊 para ligar ou desligar a voz. Na tela dos mundos, segure as estrelas para zerar o progresso.</p>
 </section>
+
+<section id="vCoruja" hidden>
+<div class="wrap">
+<div class="barra">
+<button id="corVoltar" aria-label="Voltar">🌎</button>
+<h2 id="corTit">Siga a coruja</h2>
+<button id="corSom" aria-label="Ligar ou desligar a voz">🔊</button>
+<button class="fechar" hidden aria-label="Fechar a tela cheia">✕</button>
+</div>
+<div id="corCorpo"></div>
+</div>
+</section>
+
+<div class="modal" id="corFim" role="dialog" aria-modal="true">
+<div class="box"><div class="estrelas" id="corEst"></div><h2>Parabéns!</h2>
+<p id="corFimTxt" style="margin:6px 0;color:var(--soft);font-size:18px"></p>
+<div class="btns"><button class="go" id="corProx"></button><button id="corDenovo">Jogar de novo 🔄</button><button id="corSair">Níveis 🦉</button></div></div>
+</div>
 
 <div class="aviso" id="aviso" role="status" hidden></div>
 
@@ -779,7 +833,7 @@ $('#zerarSim').onclick=()=>{prog=new Array(N).fill(0);salvar();mundo=0;gravar('j
 /* ---------- jogo ---------- */
 let tema='animais',pares=3,abertas=[],trava=false,jogadas=0,achados=0,faseAtual=null,timers=[];
 function mostraView(v){
- $('#vMundos').hidden=v!=='mundos';$('#vMapa').hidden=v!=='mapa';$('#vAdm').hidden=v!=='adm';paraRelogio();$('#vJogo').hidden=v!=='jogo';
+ $('#vMundos').hidden=v!=='mundos';$('#vMapa').hidden=v!=='mapa';$('#vAdm').hidden=v!=='adm';paraRelogio();$('#vJogo').hidden=v!=='jogo';$('#vCoruja').hidden=v!=='coruja';if(v!=='coruja')corPara();
  if(v!=='mundos'&&!history.state?.jm)try{history.pushState({jm:1},'')}catch(e){}
  if(v==='mapa'){desenhaMapa();requestAnimationFrame(centraAtual)}else if(v==='mundos'){desenhaMundos();requestAnimationFrame(centraMundo)}else window.scrollTo(0,0);
  if(v==='mapa'||v==='mundos')window.speechSynthesis?.cancel?.();
@@ -981,6 +1035,115 @@ if('speechSynthesis' in window)speechSynthesis.getVoices();
 document.querySelectorAll('[data-im]').forEach(e=>{const h=im(e.dataset.im,'x');if(h)e.innerHTML=h});
 document.getElementById('aIco').innerHTML=$('#calmaQuem').innerHTML=im('coruja','x')||'🦉';
 
+/* ---------- minijogo Siga a coruja ----------
+   Ouvir, esperar e obedecer. Errar nunca faz perder: a coruja repete o pedido e, no segundo erro, mostra a resposta. */
+const COR_CORES=[['azul','#2f7de1','azuis'],['vermelho','#e5383b','vermelhos'],['amarelo','#ffd23f','amarelos'],['verde','#2fbf71','verdes'],['rosa','#ff8fc7','cor-de-rosa']].map(([n,c,pl])=>({n,pl,a:'no',h:`<span class="corBola" style="background:${c}"></span>`}));
+const corFig=(a,l)=>l.map(n=>({n,a,h:im(n,'x')}));
+const COR_BICHOS=[...corFig('no',['Gato','Cachorro','Porco','Sapo','Leão','Macaco','Elefante']),...corFig('na',['Vaca','Galinha','Tartaruga'])];
+const COR_FRUTAS=[...corFig('no',['Abacaxi','Morango']),...corFig('na',['Banana','Melancia','Laranja','Uva','Maçã'])];
+const COR_NIVEIS=[
+ {ic:'🐣',n:'Fácil',d:'Ouvir e esperar',regra:'Escute a coruja e faça o que ela pedir. Se ela disser espere, você espera!',plano:['toqueCor','toqueBicho','espera','toqueCor','toqueBicho','espera','parado','toqueBicho']},
+ {ic:'🐥',n:'Médio',d:'Achar todos e seguir a ordem',regra:'Agora a coruja pede mais coisas. Escute até o fim antes de tocar!',plano:['soCor','espera','parado','seq2','soCor','toqueBicho','espera','seq2']},
+ {ic:'🦊',n:'Difícil',d:'Cuidado com a raposa!',regra:'Só obedeça a coruja. Se a raposa falar, não toque em nada!',plano:['soGrupo','raposa','seq3','espera','menos','raposa','parado','soCor']}];
+let corEst=ler('jm_coruja_v1',[]);corEst=COR_NIVEIS.map((_,i)=>Math.min(3,Math.max(0,+(Array.isArray(corEst)?corEst[i]:0)||0)));
+let corNivel=0,corPlano=[],corPasso=0,corErradas=0,corR=null,corTimers=[],corJogando=false;
+const corCorpo=$('#corCorpo');
+const corDepois=(f,ms)=>corTimers.push(setTimeout(f,ms));
+function corPara(){corTimers.forEach(clearTimeout);corTimers=[];corR=null}
+const corSorteia=(l,q)=>embaralha(l.slice()).slice(0,q);
+const corNome=it=>it.n.toLowerCase();
+/* cada tipo de pedido devolve: t (fala), ops (itens com ok=certo), dica (desenho) e, se for de segurar a vontade, ms */
+const COR_TIPOS={
+ toque(l,q){const o=corSorteia(l,q),c=o[0];c.ok=true;return{t:`Toque ${c.a} ${corNome(c)}!`,ops:o,dica:c.h}},
+ toqueCor(){return this.toque(COR_CORES.map(x=>({...x})),4)},
+ toqueBicho(){return this.toque(COR_BICHOS.map(x=>({...x})),4)},
+ soCor(){const [c,x,y]=corSorteia(COR_CORES,3);return{t:`Toque só nos ${c.pl}!`,ops:[c,c,c,x,x,y].map(i=>({...i,ok:i===c})),dica:c.h,bom:'Você achou todos!'}},
+ soGrupo(){const f=Math.random()<.5,s=f?COR_FRUTAS:COR_BICHOS,n=f?COR_BICHOS:COR_FRUTAS;return{t:f?'Toque só nas frutas!':'Toque só nos animais!',ops:[...corSorteia(s,3).map(i=>({...i,ok:true})),...corSorteia(n,3).map(i=>({...i}))],dica:'',bom:'Você achou todos!'}},
+ menos(){const o=corSorteia(COR_BICHOS,4),c=o[0];return{t:`Toque em todos, menos ${c.a} ${corNome(c)}!`,ops:o.map(i=>({...i,ok:i!==c})),dica:`<span class="nao">${c.h}</span>`,bom:'Você prestou muita atenção!'}},
+ seq(q){const o=corSorteia(COR_BICHOS,4).map((i,k)=>({...i,ok:k<q,ordem:k})),d=o.slice(0,q);return{t:`Toque primeiro ${d[0].a} ${corNome(d[0])}, depois ${d.slice(1).map(i=>`${i.a} ${corNome(i)}`).join(' e depois ')}!`,ops:o,seq:true,dica:d.map(i=>i.h).join('<span>➜</span>'),bom:'Você seguiu a ordem certinha!'}},
+ seq2(){return this.seq(2)},seq3(){return this.seq(3)},
+ parado(){return{t:'Não toque em nada! Mãos paradinhas.',ops:corSorteia(COR_BICHOS,4),dica:'✋',ms:4500,bom:'Você conseguiu ficar paradinho!',ruim:'Ops! Agora é para não tocar. Vamos tentar de novo?'}},
+ raposa(){const o=corSorteia(COR_BICHOS,4);return{t:`Toque ${o[0].a} ${corNome(o[0])}!`,raposa:true,ops:o,dica:'',ms:5000,bom:'Isso! Quem falou foi a raposa, e você não caiu!',ruim:'Ops! Quem falou foi a raposa. Só obedeça a coruja!'}},
+ espera(){return{t:'Espere...',espera:true,ops:[],dica:'',bom:'Você soube esperar!',ruim:'Ainda não! Respire e espere o verde.'}}
+};
+function corAbre(){
+ corPara();corJogando=false;$('#corTit').textContent='Siga a coruja';$('#corSom').textContent=$('#som').textContent;
+ $('#corVoltar').textContent='🌎';$('#corFim').classList.remove('aberto');
+ corCorpo.innerHTML=`<div class="corNiveis">${COR_NIVEIS.map((v,i)=>`<button class="corNivel" data-n="${i}" aria-label="${v.n}. ${v.d}. ${corEst[i]} de 3 estrelas"><i>${v.ic}</i><span>${v.n}<small>${v.d}</small></span><b>${'⭐'.repeat(corEst[i])}<u>${'⭐'.repeat(3-corEst[i])}</u></b></button>`).join('')}</div><p class="dica">Dica para os pais: este jogo treina escutar, esperar e controlar a vontade de tocar. Jogue com a voz ligada. Tocar na coruja repete o pedido.</p>`;
+ if(vista()!=='coruja')mostraView('coruja');else window.scrollTo(0,0);
+ if(teclas)focaPadrao();
+}
+function corComeca(n){
+ corPara();corNivel=n;corJogando=true;corPasso=0;corErradas=0;const v=COR_NIVEIS[n];
+ corPlano=[v.plano[0],...embaralha(v.plano.slice(1))];
+ $('#corFim').classList.remove('aberto');$('#corTit').textContent=`${v.ic} ${v.n}`;$('#corVoltar').textContent='🦉';
+ corCorpo.innerHTML=`<div class="corRegra"><button class="corFala"><span class="quem">${im('coruja','x')||'🦉'}</span><b>${v.regra}</b></button><button class="bt go" id="corJa">Começar ▶</button></div>`;
+ corCorpo.querySelector('.corFala').onclick=()=>falar(v.regra);$('#corJa').onclick=()=>corRodada(false);
+ window.scrollTo(0,0);falar(v.regra);if(teclas)focaPadrao();
+}
+const corSemVoz=()=>!vozOn||!('speechSynthesis' in window)||!speechSynthesis.getVoices().length;
+/* de novo=true repete o mesmo pedido depois de um erro nos pedidos de não tocar ou esperar */
+function corRodada(denovo){
+ const erros=denovo?corR.erros:0,r=denovo?corR:COR_TIPOS[corPlano[corPasso]]();
+ corPara();corR=r;r.erros=erros;r.trava=false;r.prox=0;r.verde=false;
+ if(!denovo)embaralha(r.ops);
+ const q=r.ops.length||1,cc=r.espera?1:q>4?3:2,cl=r.espera?1:q>4?3:q;
+ const fala=r.raposa?`A raposa disse: ${r.t.toLowerCase()}`:r.t;r.fala=fala;
+ corCorpo.innerHTML=`<div class="corPassos" role="img" aria-label="Pedido ${corPasso+1} de ${corPlano.length}">${corPlano.map((_,i)=>`<i class="${i<corPasso?'ok':i===corPasso?'ja':''}"></i>`).join('')}</div><button class="corFala ${r.raposa?'raposa':''}" aria-label="Ouvir de novo"><span class="quem">${r.raposa?'🦊':im('coruja','x')||'🦉'}</span><b aria-live="polite"></b></button><div class="corDica"></div><div class="corOps" style="--cc:${cc};--cl:${cl};--li:${Math.ceil(q/cl)}">${r.espera?'<button class="corOp grande" data-k="0"><span>✋</span>Espere</button>':r.ops.map((o,k)=>`<button class="corOp" data-k="${k}" aria-label="${o.n}">${o.h}</button>`).join('')}</div>`;
+ corDiz(fala);falar(fala);
+ if(r.dica)corDepois(()=>$('#vCoruja .corDica').innerHTML=r.dica,corSemVoz()||r.erros?0:3500);
+ if(r.espera)corDepois(()=>{r.verde=true;const b=corCorpo.querySelector('.grande');b.classList.add('ja');b.innerHTML='<span>👆</span>Agora!';corDiz('Agora!');bip(880,.25);falar('Agora!')},r.erros>1?1800:2500+Math.random()*(1000+corNivel*1000));
+ if(r.ms){const ms=r.erros>1?3000:r.ms;corCorpo.insertAdjacentHTML('beforeend',`<div class="corBarra"><i style="animation-duration:${ms}ms"></i></div>`);corDepois(()=>corAcerta(),ms)}
+ if(teclas)focaPadrao();
+}
+function corDiz(t,cls){const f=corCorpo.querySelector('.corFala');f.querySelector('b').textContent=t;f.classList.remove('boa','ops');if(cls)f.classList.add(cls)}
+const corLeitura=t=>vozOn?Math.min(4200,1000+t.length*65):1700;
+function corAcerta(){
+ corTimers.forEach(clearTimeout);corTimers=[];corR.trava=true;if(corR.erros)corErradas++;
+ const t=corR.bom||['Muito bem!','Isso mesmo!','Você escutou direitinho!'][Math.floor(Math.random()*3)];
+ bip(660,.15);setTimeout(()=>bip(880,.25),140);corDiz(t,'boa');falar(t);
+ corDepois(corSegue,corLeitura(t));
+}
+function corSegue(){if(++corPasso<corPlano.length)corRodada(false);else corAcaba()}
+function corErra(b){
+ const r=corR;r.erros++;bip(220,.2);b.classList.remove('treme');void b.offsetWidth;b.classList.add('treme');
+ if(r.espera||r.ms){
+  corTimers.forEach(clearTimeout);corTimers=[];r.trava=true;corCorpo.querySelector('.corBarra')?.remove();
+  /* no terceiro erro segue em frente, para não virar frustração */
+  const fim=r.erros>2,t=fim?'Tudo bem! Vamos treinar mais depois.':r.ruim;corDiz(t,'ops');falar(t);
+  corDepois(()=>{if(fim){corErradas++;corSegue()}else corRodada(true)},corLeitura(t));return;
+ }
+ const t='Quase! Escute de novo. '+r.fala;corDiz(t,'ops');falar(t);
+ if(r.dica)$('#vCoruja .corDica').innerHTML=r.dica;
+ if(r.erros>1)corAjuda();
+}
+function corAjuda(){
+ const r=corR;corCorpo.querySelectorAll('.corOp').forEach((b,k)=>{const o=r.ops[k];b.classList.toggle('ajuda',!!o.ok&&!b.classList.contains('ok')&&(!r.seq||o.ordem===r.prox))});
+}
+corCorpo.addEventListener('click',e=>{
+ const n=e.target.closest('.corNivel');if(n)return corComeca(+n.dataset.n);
+ const r=corR;if(!r||r.trava)return;
+ if(e.target.closest('.corFala')){falar(r.verde?'Agora!':r.fala);return}
+ const b=e.target.closest('.corOp');if(!b||b.classList.contains('ok'))return;
+ if(r.espera)return r.verde?corAcerta():corErra(b);
+ const o=r.ops[+b.dataset.k];
+ if(r.ms||!o.ok||(r.seq&&o.ordem!==r.prox))return corErra(b);
+ b.classList.add('ok');b.classList.remove('ajuda');b.setAttribute('aria-label',`${o.n}, certo`);r.prox++;bip(520,.12,'triangle');
+ if(r.ops.filter(x=>x.ok).length===r.prox)corAcerta();else if(r.erros>1)corAjuda();
+});
+function corAcaba(){
+ corPara();const e=corErradas<=1?3:corErradas<=4?2:1,ult=corNivel===COR_NIVEIS.length-1;
+ if(e>corEst[corNivel]){corEst[corNivel]=e;gravar('jm_coruja_v1',corEst)}
+ $('#corEst').textContent='⭐'.repeat(e);$('#corFimTxt').textContent='Você escutou, esperou e seguiu a coruja!';
+ $('#corProx').hidden=ult;$('#corProx').textContent='Próximo nível ▶';$('#corDenovo').classList.toggle('go',ult);
+ $('#corFim').classList.add('aberto');falar('Parabéns! Você escutou, esperou e seguiu a coruja!');if(teclas)focaPadrao();
+}
+$('#btnCoruja').onclick=()=>{corAbre();falar('Siga a coruja! Escolha um nível.')};
+$('#corProx').onclick=()=>corComeca(corNivel+1);$('#corDenovo').onclick=()=>corComeca(corNivel);$('#corSair').onclick=corAbre;
+$('#corVoltar').onclick=()=>{window.speechSynthesis?.cancel?.();if(corJogando)corAbre();else mostraView('mundos')};
+$('#corSom').onclick=()=>{$('#som').click();$('#corSom').textContent=$('#som').textContent};
+$('#zerarSim').addEventListener('click',()=>{corEst=corEst.map(()=>0);gravar('jm_coruja_v1',corEst)});
+
 /* ---------- modo ADM ---------- */
 let trocando=false,voltaCheia=false;
 function pedeSenha(troca){
@@ -1067,8 +1230,8 @@ $('#admVoltar').onclick=()=>{
 
 /* ---------- controle da TV: setas, OK e Voltar ---------- */
 let teclas=false,ultimaFase=null;
-const vista=()=>!$('#vMundos').hidden?'mundos':!$('#vMapa').hidden?'mapa':!$('#vAdm').hidden?'adm':'jogo';
-const camada=()=>document.querySelector('.modal.aberto')||$({mundos:'#vMundos',mapa:'#vMapa',adm:'#vAdm',jogo:'#vJogo'}[vista()]);
+const vista=()=>!$('#vMundos').hidden?'mundos':!$('#vMapa').hidden?'mapa':!$('#vAdm').hidden?'adm':!$('#vCoruja').hidden?'coruja':'jogo';
+const camada=()=>document.querySelector('.modal.aberto')||$({mundos:'#vMundos',mapa:'#vMapa',adm:'#vAdm',jogo:'#vJogo',coruja:'#vCoruja'}[vista()]);
 const visivel=e=>e.type!=='file'&&!e.disabled&&e.getClientRects().length>0;
 const focaveis=c=>[...c.querySelectorAll('button,input')].filter(visivel);
 function foca(e){
@@ -1082,6 +1245,7 @@ function focaPadrao(){
  if(c.matches('.modal'))foca(focaveis(c).find(e=>e.matches('.go,.campo'))||focaveis(c).pop());
  else if(vista()==='mundos')foca($('#mundos .agora')||$('#mundos .mcard'));
  else if(vista()==='mapa'){ultimaFase=null;foca(faseAlvo())}
+ else if(vista()==='coruja')foca($('#corCorpo .corNivel,#corCorpo .go,#corCorpo .corOp'));
  else foca(vista()==='jogo'?$('#board .card'):$('#admAdd'));
 }
 function andaMapa(a,d){
@@ -1104,9 +1268,9 @@ function anda(a,d,c){
 }
 function volta(){
  const m=document.querySelector('.modal.aberto');
- if(m){(m.id==='fim'?(faseAtual===null?$('#denovo'):$('#paraMapa')):m.querySelector('#senhaNao,#apagarNao,#zerarNao,#perdeuMapa,#calmaNao')).click();return true}
+ if(m){(m.id==='fim'?(faseAtual===null?$('#denovo'):$('#paraMapa')):m.querySelector('#senhaNao,#apagarNao,#zerarNao,#perdeuMapa,#calmaNao,#corSair')).click();return true}
  const v=vista();if(v==='mundos')return false;
- $(v==='adm'?'#admVoltar':v==='mapa'?'#irMundos':'#voltar').click();return true;
+ $(v==='adm'?'#admVoltar':v==='mapa'?'#irMundos':v==='coruja'?'#corVoltar':'#voltar').click();return true;
 }
 const DIR={ArrowUp:'c',ArrowDown:'b',ArrowLeft:'e',ArrowRight:'d',38:'c',40:'b',37:'e',39:'d'};
 document.addEventListener('keydown',e=>{
