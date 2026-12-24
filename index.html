@@ -181,6 +181,38 @@ button{font-family:inherit}
 .card.luz .frente{border-color:#ffd23f;box-shadow:0 0 0 5px #ffd23f}
 @media(max-height:480px){.ar{width:130px;height:130px}.ar .quem{width:60px;height:60px;font-size:50px;line-height:60px}#calmaTxt{min-height:0}#calma .box{padding:10px 16px;max-width:520px}}
 @media(prefers-reduced-motion:reduce){.ar .bolha{transform:scale(1);opacity:.35;transition:opacity 3s}.ar.cheio .bolha{opacity:1}}
+/* ===== ÁLBUM DE FIGURINHAS ===== */
+.acoes{flex-wrap:wrap}
+.btAlbum{position:relative;border:0;border-radius:22px;background:#ffd23f;color:#3b2a00;font-size:19px;font-weight:700;padding:12px 18px;min-height:54px;box-shadow:0 5px 0 rgba(0,0,0,.25);cursor:pointer;touch-action:manipulation}
+.btAlbum .novas{position:absolute;right:-6px;top:-10px;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:#c92f63;color:#fff;font-size:16px;line-height:28px;text-align:center}
+#album{z-index:11;padding:10px}
+#album .box{max-width:620px;max-height:100%;overflow:hidden auto;padding:14px}
+.albTopo{display:flex;align-items:center;gap:8px}
+.albTopo h2{flex:1;margin:0;font-size:24px;line-height:1.1}
+.albTopo button{flex:none;width:56px;height:56px;border:0;border-radius:16px;background:var(--chip);color:var(--ink);font-size:24px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.albPag{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;margin:12px 0;padding:14px 8px;border-radius:20px;background-size:cover;background-position:center}
+.figu{flex:0 0 calc((100% - 16px)/3);border:0;border-radius:18px;background:#fff;color:#2b1d0e;padding:7px 4px 5px;font-size:15px;font-weight:700;line-height:1.1;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.22);touch-action:manipulation}
+.figu>img,.figu>svg{display:block;width:min(82%,110px);height:auto;aspect-ratio:1;margin:0 auto 4px}
+.figu b{display:flex;align-items:center;justify-content:center;min-height:34px}
+.figu.falta{background:#e4e7ee;color:#4b5160;box-shadow:none}
+.figu.falta>img,.figu.falta>svg{filter:grayscale(1);opacity:.28}
+.figu.sel{box-shadow:0 0 0 5px #e8407a}
+.figu.cola{animation:cola .7s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes cola{from{transform:scale(2) rotate(-18deg);opacity:0}}
+.albFala{display:flex;gap:10px;align-items:center;min-height:92px;text-align:left;border:3px dashed var(--line);border-radius:18px;padding:8px 12px;font-size:17px;line-height:1.25}
+.albFala .ico{flex:none;width:58px;font-size:44px;line-height:1;text-align:center}
+.albFala .ico img,.albFala .ico svg{display:block;width:58px;height:58px}
+.albFala b{display:block;font-size:19px}
+#figura img,#figura svg{width:104px;height:104px}
+#fim .box{max-height:100%;overflow:hidden auto;padding:16px}
+#colar{background:#ffd23f;color:#3b2a00}
+#fim .btns #colar,#fim .btns #proxima{flex:1 1 100%}
+#fim .btns #denovo,#fim .btns #paraMapa{flex:1 1 auto;padding:12px 10px;font-size:17px}
+#figFato{margin:2px 0 0;font-size:17px;line-height:1.3;color:var(--soft)}
+@media(orientation:landscape){#album .box{max-width:900px}.figu{flex-basis:calc((100% - 32px)/5)}}
+@media(min-width:900px) and (orientation:landscape){.figu{font-size:19px;padding:12px 6px 8px}.albFala{font-size:21px}.albFala b{font-size:23px}.albTopo h2{font-size:30px}}
+@media(max-height:430px) and (orientation:landscape){#album .box{padding:8px 12px}.albTopo button{height:46px}.albPag{margin:7px 0;padding:8px}.figu>img,.figu>svg{width:78px}.figu b{min-height:20px}.albFala{min-height:76px;padding:4px 12px}}
+@media(prefers-reduced-motion:reduce){.figu.cola{animation:none}}
 /* ===== TV E CONTROLE ===== */
 body.teclas :focus{outline:6px solid #ffd23f;outline-offset:3px;box-shadow:0 0 0 13px #1b1035}
 body.teclas .card:focus{border-radius:20px;z-index:2;transform:scale(1.05)}
@@ -242,7 +274,7 @@ body.teclas #mapa .fase:focus{z-index:4}
 <button class="tot" id="tot" aria-label="Total de estrelas. Segure para zerar o progresso">⭐ 0/60</button>
 <button class="fechar" hidden aria-label="Fechar a tela cheia">✕</button>
 </div>
-<div class="acoes"><button class="livre" id="btnLivre">🎲 Jogo livre</button><button class="livre" id="btnCoruja">🦉 Siga a coruja</button><button class="adm" id="btnAdm" aria-label="Modo ADM">⚙️</button></div>
+<div class="acoes"><button class="livre" id="btnLivre">🎲 Jogo livre</button><button class="livre" id="btnCoruja">🦉 Siga a coruja</button><button class="btAlbum" id="btnAlbum">📒 Álbum</button><button class="adm" id="btnAdm" aria-label="Modo ADM">⚙️</button></div>
 <div class="mundos" id="mundos" aria-label="Mundos"></div>
 </section>
 
@@ -343,13 +375,23 @@ body.teclas #mapa .fase:focus{z-index:4}
 
 <div class="aviso" id="aviso" role="status" hidden></div>
 
+<!-- fica antes de #fim: abre por cima da festa e o controle da TV usa a primeira janela aberta -->
+<div class="modal" id="album" role="dialog" aria-modal="true" aria-label="Álbum de figurinhas">
+<div class="box">
+<div class="albTopo"><button id="albAntes" aria-label="Página anterior">◀</button><h2 id="albTit"></h2><button id="albDepois" aria-label="Próxima página">▶</button><button id="albFechar" aria-label="Fechar o álbum">✕</button></div>
+<div class="albPag" id="albPag"></div>
+<div class="albFala" aria-live="polite"><div class="ico" id="albIco"></div><div><b id="albNome"></b><span id="albFato"></span></div></div>
+</div>
+</div>
+
 <div class="modal" id="fim" role="dialog" aria-modal="true">
 <div class="box">
 <div class="estrelas" id="estrelas">⭐⭐⭐</div>
 <h2>Parabéns!</h2>
 <p id="fimTxt" style="margin:6px 0;color:var(--soft);font-size:17px">Você achou todos os pares!</p>
-<div id="figBox" hidden><div class="figura" id="figura">🐄</div><p style="margin:2px 0;font-size:17px">Você ganhou uma figurinha!</p></div>
+<div id="figBox" hidden><div class="figura" id="figura">🐄</div><p style="margin:2px 0;font-size:17px">Você ganhou uma figurinha!</p><p id="figFato"></p></div>
 <div class="btns">
+<button id="colar" hidden>Colar no álbum 📒</button>
 <button class="go" id="proxima">Próxima fase ▶</button>
 <button id="denovo">Jogar de novo 🔄</button>
 <button id="paraMapa">Mapa 🗺️</button>
@@ -772,6 +814,7 @@ function desenhaMundos(){
   return `<button class="mcard ${ok?'':'trava'} ${w===ag?'agora':''}" data-w="${w}" style="background-image:${fundo(w)},${m.bg.startsWith('#')?`linear-gradient(${m.bg},${m.bg})`:m.bg}" aria-label="${nome}, ${ok?soma(w)+' de 15 estrelas':'fechado. '+pe}"><span class="capa">${oculto?'❔':im(m.ici,'x')||m.ic}</span>${ok?'':'<span class="cad">🔒</span>'}<span class="pe">${nome}<small>${pe}</small></span>${w===ag?`<span class="aqui">${im('coruja','x')||'🦉'}</span>`:''}</button>`;
  }).join('');
  $('#tot').textContent=`⭐ ${prog.reduce((a,b,i)=>a+(sec||i<SEC||i>=NOVO?b:0),0)}/${(sec?N:N-5)*3}`;
+ botaoAlbum();
 }
 function centraMundo(){const a=$('#mundos .agora');if(a)a.scrollIntoView({block:'center',behavior:'instant'});if(a&&mundoAgora()<2)window.scrollTo(0,0)}
 function abreMundo(w){mundo=w;gravar('jm_mundo',w);mostraView('mapa')}
@@ -941,7 +984,7 @@ function registra(){
  let est=jogadas<=(h?pares*2:pares+2)?3:jogadas<=(h?pares*3:pares*2)?2:1;if(passou)est=Math.min(est,2);
  let ganhou=false,abriu=false;
  if(faseAtual!==null){
-  const antes=secreto();ganhou=faseAtual%5===4&&!prog[faseAtual];
+  const antes=secreto();ganhou=!prog[faseAtual];
   if(est>prog[faseAtual])prog[faseAtual]=est;salvar();abriu=ganhou&&faseAtual===SEC-1&&!antes;
  }
  resultado={est,ganhou,abriu};
@@ -1005,11 +1048,12 @@ function fim(){
  $('#fimTxt').textContent=abriu?'🔓 Você liberou o Modo Secreto: a Cidade dos Heróis!':`Você achou os ${pares} pares em ${jogadas} jogadas!`;
  $('#figBox').hidden=!ganhou;
  const tudo=faseAtual===N-1;$('#figBox').hidden=!(ganhou||tudo);
- if(ganhou||tudo){const m=MUNDOS[(faseAtual/5)|0];$('#figura').innerHTML=im(ganhou?m.pi:'trofeu','x')||m.premio;$('#figBox').querySelector('p').textContent=tudo?'Você terminou todas as fases!':'Você ganhou uma figurinha!'}
+ const fg=ganhou?FIGS[faseAtual]:null;$('#colar').hidden=!fg;$('#figFato').textContent=fg?fg.f:'';
+ if(ganhou||tudo){$('#figura').innerHTML=fg?figIcone(fg):im('trofeu','x')||'🏆';$('#figBox').querySelector('p').textContent=(tudo?'Você terminou todas as fases! ':'')+(fg?`Nova figurinha: ${fg.n}!`:'')}
  $('#proxima').hidden=faseAtual===null||faseAtual>=N-1||estado(faseAtual+1)==='trava';$('#proxima').textContent=abriu?'Modo Secreto ⚡':'Próxima fase ▶';
  $('#paraMapa').hidden=faseAtual===null;
  $('#fim').classList.add('aberto');if(teclas)focaPadrao();
- falar(abriu?'Parabéns! Você liberou o modo secreto!':tudo?'Parabéns! Você terminou todas as fases!':ganhou?'Parabéns! Você ganhou uma figurinha!':faseAtual===N-1?'Parabéns! Você terminou todas as fases!':'Parabéns! Você conseguiu!');
+ falar((abriu?'Parabéns! Você liberou o modo secreto!':tudo?'Parabéns! Você terminou todas as fases!':'Parabéns!')+(fg?` Você ganhou uma figurinha: ${fg.n}. ${fg.f}`:abriu||tudo?'':' Você conseguiu!'));
  const cs=['🎉','⭐','🎈','🌈','✨'];
  for(let i=0;i<28;i++){const s=document.createElement('div');s.className='confete';s.textContent=cs[i%cs.length];
   s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.8+'s';
@@ -1228,6 +1272,148 @@ $('#admVoltar').onclick=()=>{
  voltaCheia=false;mostraView('mundos');
 };
 
+/* ---------- álbum de figurinhas ----------
+   Uma figurinha por fase, na ordem das fases: 'desenho ou emoji|Nome|Curiosidade'.
+   Fase sem linha aqui (mundo novo) usa sozinha uma carta e a frase do próprio tema. */
+const CURIOSIDADES=[
+ 'Cachorro|Cachorro|Cada cachorro tem um focinho diferente, como a marca do nosso dedo.',
+ 'Gato|Gato|O gato dorme mais da metade do dia.',
+ 'Galinha|Galinha|O pintinho já conversa com a mamãe de dentro do ovo.',
+ 'Porco|Porquinho|O porco rola na lama para se refrescar.',
+ 'Vaca|Vaca|A barriga da vaca tem quatro partes para cuidar do capim.',
+ 'Maçã|Maçã|A maçã boia na água, porque tem ar dentro dela.',
+ 'Banana|Banana|As bananas crescem viradas para cima.',
+ 'Morango|Morango|Um morango tem mais de cem sementinhas.',
+ 'Abacaxi|Abacaxi|O abacaxi nasce pertinho do chão, e não em árvore.',
+ 'Melancia|Melancia|A melancia é quase toda feita de água.',
+ '🌈|Arco-íris|O arco-íris aparece quando o sol brilha na chuva.',
+ '🎨|Tintas|Misturando azul com amarelo, nasce o verde.',
+ 'flor|Flor|As cores das flores chamam as abelhas e as borboletas.',
+ 'balao|Balão|Quando o balão esvazia, o ar sai correndo e ele voa.',
+ 'unicornio|Unicórnio|O unicórnio só existe nas histórias e na nossa imaginação.',
+ 'estrela|Estrela|O Sol também é uma estrela. É a mais perto da gente.',
+ '🌍|Terra|A Terra é redonda e gira o tempo todo.',
+ '🌞|Sol|O Sol é muito, muito maior que a Terra.',
+ '⏰|Relógio|O relógio de ponteiros tem os números de 1 a 12.',
+ 'foguete|Foguete|Um foguete já levou pessoas até a Lua.',
+ 'Turbo|Turbo|A onça-pintada, como o Turbo, sabe nadar muito bem.',
+ 'Rocha|Rocha|O chifre do rinoceronte é feito do mesmo material da nossa unha.',
+ 'Faísca|Faísca|A raposa escuta um ratinho até debaixo da neve.',
+ 'Zuni|Zuni|A arara faz o ninho no buraco de uma árvore.',
+ 'trofeu|Troféu|Herói de verdade ajuda os amigos e tenta de novo quando erra.',
+ '🐬|Golfinho|O golfinho sobe para respirar, porque precisa de ar igual à gente.',
+ 'Polvo|Polvo|O polvo tem três corações.',
+ 'Submarino|Submarino|O submarino enche os tanques de água para afundar.',
+ 'Castelo de areia|Castelo de areia|A areia é feita de pedrinhas e conchas bem quebradinhas.',
+ 'Baú|Baú|No fundo do mar ainda existem navios bem antigos.',
+ 'Braquiossauro|Braquiossauro|O braquiossauro era mais alto que uma casa.',
+ 'Bebê dino|Bebê dino|Os dinossauros nasciam de ovos, como os passarinhos.',
+ '🌋|Vulcão|Existem vulcões até no fundo do mar.',
+ 'Osso|Osso|Quem estuda os ossos de dinossauro se chama paleontólogo.',
+ 'Tiranossauro|Tiranossauro|Um dente do tiranossauro era do tamanho de uma banana.',
+ '🐯|Tigre|Cada tigre tem listras só dele.',
+ 'Tucano|Tucano|O bico do tucano é grande, mas é bem levinho.',
+ '🐊|Jacaré|A mamãe jacaré leva os filhotes na boca, com muito cuidado.',
+ '🍄|Cogumelo|O cogumelo não é planta nem bicho. Ele é um fungo.',
+ 'Leão|Leão|O rugido do leão pode ser ouvido de muito longe.',
+ 'joaninha|Joaninha|A joaninha come os bichinhos que estragam as plantas.',
+ '🌻|Girassol|O girassol novinho vira para acompanhar o sol.',
+ 'Vasinho|Vasinho|A planta bebe água pela raiz.',
+ '🐦|Passarinho|O passarinho tem ossos levinhos, que ajudam a voar.',
+ 'Ninho|Ninho|O passarinho faz o ninho com gravetos, folhas e peninhas.',
+ 'Urso-polar|Urso-polar|Debaixo do pelo branco, a pele do urso-polar é preta.',
+ 'Gorro|Gorro|O gorro não faz calor: ele guarda o calor do nosso corpo.',
+ '❄️|Floco de neve|É muito difícil achar dois flocos de neve iguais.',
+ '🍯|Mel|Para fazer o mel, as abelhas visitam muitas flores.',
+ 'Iglu|Iglu|Dentro do iglu fica mais quentinho do que lá fora.',
+ '🐝|Abelha|A abelha dança para mostrar às amigas onde tem flor.',
+ 'Gato|Letra G|Com G a gente escreve gato, galinha e girafa.',
+ 'Pera|Pera|A pera fica mais macia e doce depois de colhida.',
+ '🎲|Dado|O dado tem seis lados, com bolinhas de um até seis.',
+ '🌙|Lua|A Lua não tem luz própria: ela brilha com a luz do Sol.',
+ 'Círculo|Círculo|A roda é um círculo, e por isso ela gira tão bem.',
+ 'Triângulo|Triângulo|O triângulo é tão firme que ajuda a segurar pontes e telhados.',
+ '🌂|Sombra|A sombra aparece quando alguma coisa fica na frente da luz.',
+ 'Calmo|Calma|Respirar devagar ajuda o corpo a se acalmar.',
+ 'Coração|Coração|O coração bate mais rápido quando a gente corre.',
+ '🎹|Piano|O piano tem 88 teclas.',
+ 'Sol|Nota Sol|As notas são sete: dó, ré, mi, fá, sol, lá e si.',
+ 'Pandeiro|Pandeiro|O pandeiro tem rodinhas de metal que fazem tchic tchic.',
+ '🎤|Microfone|O microfone transforma a voz em eletricidade.',
+ 'Sapo|Sapo cantor|O sapo canta para chamar a namorada.',
+ 'Bombeiro|Bombeiro|O telefone dos bombeiros é o 193.',
+ 'Médica|Médica|A médica escuta o coração com o estetoscópio.',
+ 'Serrote|Serrote|O serrote tem muitos dentinhos para cortar a madeira.',
+ '🚑|Ambulância|A sirene avisa os carros para abrirem caminho.',
+ 'Astronauta|Astronauta|No espaço, o astronauta flutua.',
+ '📺|Televisão|Antigamente, a televisão era em preto e branco.',
+ 'Geladeira|Geladeira|O frio da geladeira ajuda a comida a durar mais.',
+ 'Escova de dentes|Escova|Escovar os dentes tira os bichinhos que causam cárie.',
+ 'Ursinho|Ursinho|Dormir bem ajuda a gente a crescer e a lembrar das coisas.',
+ 'Patinho|Patinho|O patinho de borracha boia porque tem ar dentro dele.'
+];
+const FIGS=[];
+for(let i=0;i<N;i++){
+ const m=MUNDOS[(i/5)|0],cor=m.cor||AZ;
+ if(CURIOSIDADES[i]){const [e,n,f]=CURIOSIDADES[i].split('|');FIGS.push({e,k:e,n,f,cor});continue}
+ const l=TEMAS[`f${i}`]||TEMAS[m.tema]||[],usada=n=>FIGS.some(g=>g.n===n);
+ const it=(i%5===4&&l.find(c=>c.n===m.pi&&!usada(c.n)))||l.find(c=>!usada(c.n))||l[0]||{n:m.n,f:''};
+ FIGS.push({e:it.e||m.ic,k:it.n,n:it.n,f:it.f,cor:it.cor||cor});
+}
+const figIcone=g=>cartaIcone({n:g.k,e:g.e,cor:g.cor});
+const temFig=i=>estado(i)==='feita';
+const contaFigs=()=>FIGS.filter((_,i)=>temFig(i)).length;
+let vistas=ler('jm_album_v1',[]),pagina=0;if(!Array.isArray(vistas))vistas=[];
+const figNova=i=>temFig(i)&&!vistas.includes(i);
+function botaoAlbum(){
+ /* progresso zerado: a figurinha volta a ser novidade quando for ganha de novo */
+ const v=vistas.filter(i=>prog[i]>0);if(v.length!==vistas.length){vistas=v;gravar('jm_album_v1',vistas)}
+ const q=contaFigs(),t=secreto()?N:N-5,n=FIGS.filter((_,i)=>figNova(i)).length;
+ $('#btnAlbum').innerHTML=`📒 Álbum ${q}/${t}${n?`<span class="novas" aria-hidden="true">${n}</span>`:''}`;
+ $('#btnAlbum').setAttribute('aria-label',`Álbum: ${q} de ${t} figurinhas${n?`, ${n} para colar`:''}`);
+}
+function falaAlbum(ico,nome,fato){$('#albIco').innerHTML=ico;$('#albNome').textContent=nome;$('#albFato').textContent=fato}
+function desenhaAlbum(){
+ const m=MUNDOS[pagina],oculto=pagina===4&&!secreto(),nome=oculto?'Modo Secreto':m.n;let q=0;
+ $('#albTit').textContent=nome;
+ const pg=$('#albPag');pg.style.background=`${IMG['bg'+pagina]?fundo(pagina)+' center/cover no-repeat,':''}${m.bg}`;
+ pg.innerHTML=FIGS.slice(pagina*5,pagina*5+5).map((g,k)=>{
+  const i=pagina*5+k,ok=temFig(i),nova=figNova(i);
+  return `<button class="figu ${ok?'':'falta'} ${nova?'cola':''}" data-i="${i}"${nova?` style="animation-delay:${.15+.18*q++}s"`:''} aria-label="${ok?g.n:`Falta ganhar: fase ${i+1}`}">${oculto?figIcone({k:'',e:'❔',cor:AZ}):figIcone(g)}<b>${ok?g.n:`🔒 Fase ${i+1}`}</b></button>`;
+ }).join('');
+ const novas=[0,1,2,3,4].map(k=>pagina*5+k).filter(figNova);
+ if(novas.length){vistas=vistas.concat(novas);gravar('jm_album_v1',vistas);bip(660,.15);setTimeout(()=>bip(880,.2),140)}
+ falaAlbum(im('coruja','x')||'🦉',`Página ${pagina+1} de ${MUNDOS.length}`,'Toque numa figurinha para ouvir a curiosidade.');
+}
+function escolheFig(i){
+ const g=FIGS[i],ok=temFig(i);
+ document.querySelectorAll('.figu').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));
+ if(ok){falaAlbum(figIcone(g),g.n,g.f);falar(`${g.n}. ${g.f}`)}
+ else{const t=`Vença a fase ${i+1} para ganhar esta figurinha.`;falaAlbum('🔒','Falta esta!',t);falar(t)}
+}
+function abreAlbum(i){
+ const nova=FIGS.findIndex((_,k)=>figNova(k));
+ pagina=((i??(nova>=0?nova:mundoAgora()*5))/5)|0;desenhaAlbum();$('#album').classList.add('aberto');
+ if(!history.state?.jm)try{history.pushState({jm:1},'')}catch(e){}
+ if(i!==undefined)escolheFig(i);
+ else{const q=contaFigs();falar(q?`Seu álbum tem ${q} ${q===1?'figurinha':'figurinhas'}.`:'Vença uma fase para ganhar a primeira figurinha!')}
+ if(teclas)foca($(`.figu[data-i="${i??pagina*5}"]`));
+}
+function viraPagina(d){pagina=(pagina+d+MUNDOS.length)%MUNDOS.length;desenhaAlbum();bip(520,.1,'triangle');falar($('#albTit').textContent)}
+$('#btnAlbum').onclick=()=>abreAlbum();
+$('#colar').onclick=()=>{$('#colar').hidden=true;abreAlbum(faseAtual)};
+$('#albAntes').onclick=()=>viraPagina(-1);$('#albDepois').onclick=()=>viraPagina(1);
+$('#albFechar').onclick=()=>{$('#album').classList.remove('aberto');window.speechSynthesis?.cancel?.();botaoAlbum();if(teclas)foca($('#fim').classList.contains('aberto')?$('#fim .go:not([hidden])')||$('#denovo'):$('#btnAlbum'))};
+$('#albPag').addEventListener('click',e=>{const b=e.target.closest('.figu');if(b)escolheFig(+b.dataset.i)});
+
+/* setas ◀ ▶ do controle andam só entre os botões do topo do álbum, sem cair nas figurinhas */
+document.addEventListener('keydown',e=>{
+ const a=document.activeElement,d=DIR[e.key]||DIR[e.keyCode];
+ if((d!=='e'&&d!=='d')||!teclas||!a?.closest('.albTopo'))return;
+ e.preventDefault();e.stopPropagation();
+ const bs=[...document.querySelectorAll('.albTopo button')],b=bs[bs.indexOf(a)+(d==='e'?-1:1)];if(b)foca(b);
+},true);
+
 /* ---------- controle da TV: setas, OK e Voltar ---------- */
 let teclas=false,ultimaFase=null;
 const vista=()=>!$('#vMundos').hidden?'mundos':!$('#vMapa').hidden?'mapa':!$('#vAdm').hidden?'adm':!$('#vCoruja').hidden?'coruja':'jogo';
@@ -1268,7 +1454,7 @@ function anda(a,d,c){
 }
 function volta(){
  const m=document.querySelector('.modal.aberto');
- if(m){(m.id==='fim'?(faseAtual===null?$('#denovo'):$('#paraMapa')):m.querySelector('#senhaNao,#apagarNao,#zerarNao,#perdeuMapa,#calmaNao,#corSair')).click();return true}
+ if(m){(m.id==='fim'?(faseAtual===null?$('#denovo'):$('#paraMapa')):m.querySelector('#albFechar,#senhaNao,#apagarNao,#zerarNao,#perdeuMapa,#calmaNao,#corSair')).click();return true}
  const v=vista();if(v==='mundos')return false;
  $(v==='adm'?'#admVoltar':v==='mapa'?'#irMundos':v==='coruja'?'#corVoltar':'#voltar').click();return true;
 }
